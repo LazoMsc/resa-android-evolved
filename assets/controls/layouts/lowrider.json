@@ -2,7 +2,7 @@
   "version": 1,
   "id": "lowrider",
   "reference_height": 540,
-  "label": "Baile lowrider",
+  "label": "Baile (lowrider y a pie)",
   "controls": [
     {
       "action": "pause",
@@ -47,6 +47,24 @@
       "y": 380,
       "size": 72,
       "hit": 84,
+      "widget": "button"
+    },
+    {
+      "action": "cancel",
+      "anchor": "left",
+      "x": 90,
+      "y": 370,
+      "size": 64,
+      "hit": 76,
+      "widget": "button"
+    },
+    {
+      "action": "confirm",
+      "anchor": "left",
+      "x": 90,
+      "y": 460,
+      "size": 64,
+      "hit": 76,
       "widget": "button"
     }
   ]

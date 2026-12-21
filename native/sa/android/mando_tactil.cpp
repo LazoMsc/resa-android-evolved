@@ -150,6 +150,13 @@ extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeArma(J
 {
     return mando ? resa_clase_arma() : 0;
 }
+extern "C" int resa_dialogo();
+
+// 1 si el juego espera un si o un no (estado_juego.cpp)
+extern "C" JNIEXPORT jint JNICALL Java_org_resa_evolved_MandoTactil_nativeDialogo(JNIEnv*, jclass)
+{
+    return mando ? resa_dialogo() : 0;
+}
 extern "C" void resa_cleo_tecla(int vk, int abajo);
 
 // las teclas de PC de los botones extra del jugador, para los CLEO (0AB0)

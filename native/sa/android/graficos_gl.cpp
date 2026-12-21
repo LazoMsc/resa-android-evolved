@@ -39,7 +39,8 @@ const char VERTICES[] = "attribute vec2 a_posicion;\n"
                         "    gl_Position = vec4(a_posicion, 0.0, 1.0);\n"
                         "}\n";
 
-// la extension va antes de cualquier otra cosa del shader: con ella resa_nivel lee un nivel exacto de la imagen
+// la extension va antes de cualquier otra cosa del shader: con ella resa_nivel lee un nivel exacto de la imagen (en
+// el contexto ES 3 del juego los drivers no suelen darla: entonces es un bias)
 const char CABECERA[] = "#ifdef GL_EXT_shader_texture_lod\n"
                         "#extension GL_EXT_shader_texture_lod : enable\n"
                         "#define RESA_LOD 1\n"

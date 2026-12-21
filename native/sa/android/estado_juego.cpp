@@ -11,6 +11,7 @@
 #include "Core/Camera.h"
 #include "Control/script.h"
 #include "Core/ModelIds.h"
+#include "Control/conversations.h"
 
 // Los valores que lee MandoTactil.java (CONTEXTO_*)
 enum {
@@ -29,11 +30,12 @@ enum {
     CONTEXTO_BOMBEROS,  // camion de bomberos y SWAT: el canon de agua
     CONTEXTO_LOWRIDER,  // el baile de los lowriders (LOWGAME): flechas que mueven los sticks
     CONTEXTO_MAPA,      // el mapa de la pausa: se arrastra, se amplia y se marca con los dedos (ResaMapaTactil)
+    CONTEXTO_CARRETILLA,  // la carretilla elevadora: las horquillas suben y bajan con el stick derecho
 };
 
-// El script del baile de los lowriders (LOWGAME, en la mision de Cesar y en los concursos) lee los sticks con
-// get_position_of_analogue_sticks mientras dura el baile (script6.cpp lo avisa aqui): hasta un rato despues de la
-// ultima lectura, el mando tactil pone sus flechas
+// El script del baile de los lowriders (LOWGAME, en la mision de Cesar y en los concursos) y el del baile a pie (DANCE,
+// dance.scm: en las discotecas y en Life's a Beach) leen los sticks con get_position_of_analogue_sticks mientras dura
+// el baile (script6.cpp lo avisa aqui): hasta un rato despues de la ultima lectura, el mando tactil pone sus flechas
 #include <strings.h>
 #include <time.h>
 
@@ -48,7 +50,7 @@ static long long AhoraMs()
 
 void ResaScriptLeeSticks(const char *nombre)
 {
-    if (strncasecmp(nombre, "lowgame", 8) == 0)
+    if (strncasecmp(nombre, "lowgame", 8) == 0 || strncasecmp(nombre, "dance", 8) == 0)
         lowriderMs = AhoraMs();
 }
 
@@ -88,6 +90,8 @@ extern "C" int resa_contexto_juego()
             case MODEL_RHINO: return CONTEXTO_TANQUE;
             case MODEL_FIRETRUK:
             case MODEL_SWATVAN: return CONTEXTO_BOMBEROS;
+            // CAutomobile::UpdateMovingCollision: GetCarGunUpDown, el stick derecho
+            case MODEL_FORKLIFT: return CONTEXTO_CARRETILLA;
             default: return CONTEXTO_COCHE;
             }
         }
@@ -280,4 +284,30 @@ extern "C" void resa_fotograma()
 extern "C" float resa_fps()
 {
     return gFps;
+}
+
+// 1 si el juego espera un si o un no de CJ (la cruceta derecha o izquierda, CPad::ConversationYesJustDown): una
+// conversacion de una mision (CConversationForPed::Update: la DJ de Life's a Beach, las novias) con CJ cerca y una
+// respuesta posible, o un peaton que le acaba de hablar (CPedToPlayerConversations, P2PSTATE_PEDHASOPENED)
+extern "C" int resa_dialogo()
+{
+    CPlayerPed *jugador = FindPlayerPed();
+    if (!jugador || jugador->m_nPedFlags.bInVehicle)
+        return 0;
+    if (CPedToPlayerConversations::m_State == CPedToPlayerConversations::P2PSTATE_PEDHASOPENED &&
+        CPedToPlayerConversations::m_pPed)
+        return 1;
+    for (int i = 0; i < NUM_CONVERSATIONS; i++) {
+        CConversationForPed &c = CConversations::m_aConversations[i];
+        CPed *ped = c.m_pPed;
+        if (!ped || !c.m_bEnabled || c.m_CurrentNode < 0 || c.m_CurrentNode >= NUM_CONVERSATION_NODES)
+            continue;
+        const CConversationNode &nodo = CConversations::m_aNodes[c.m_CurrentNode];
+        if (nodo.m_NodeYes < 0 && nodo.m_NodeNo < 0)
+            continue;
+        // a un paso mas de la distancia de la conversacion: los botones no parpadean en el borde
+        if ((jugador->GetPosition() - ped->GetPosition()).Magnitude() < CONVERSATION_RANGE + 1.0f)
+            return 1;
+    }
+    return 0;
 }

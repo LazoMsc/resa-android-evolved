@@ -48,6 +48,7 @@ final class MandoTactil extends View {
     static native int nativeContexto();
     static native int nativeIdioma();
     static native int nativeArma();  // estado_juego.cpp: CLASE_*
+    static native int nativeDialogo();  // 1 si el juego espera un si o un no (la cruceta derecha o izquierda)
     // la camara tactil: unidades de raton deslizadas; raton: giro 1:1 (si no, el stick derecho, para fijar objetivos)
     static native void nativeCamara(int dx, int dy, boolean raton);
 
@@ -77,7 +78,7 @@ final class MandoTactil extends View {
     // estado_juego.cpp: CONTEXTO_*
     private static final String[] DISPOSICIONES = {
         null, "on_foot", "combat", "car", "motorcycle", "bicycle", "boat", "helicopter", "plane", "train", "cutscenes",
-        "tank", "fire_engine", "lowrider", "map",
+        "tank", "fire_engine", "lowrider", "map", "forklift",
     };
 
     // SDL_GameControllerButton; el juego los lee como un mando de PS2 por USB (window_sdl2.cpp, controllerButtons)
@@ -133,6 +134,9 @@ final class MandoTactil extends View {
             case "hydraulics_down": return DERECHO_ABAJO;
             case "hydraulics_left": return DERECHO_IZQUIERDA;
             case "hydraulics_right": return DERECHO_DERECHA;
+            // las horquillas de la carretilla: tambien el stick derecho (CAutomobile::UpdateMovingCollision)
+            case "fork_up": return DERECHO_ARRIBA;
+            case "fork_down": return DERECHO_ABAJO;
             // el mapa de la pausa: la marca es el circulo (CMenuManager::AdditionalOptionInput)
             case "map_marker": return B;
             case "map_zoom_in": return MAPA_ACERCAR;
@@ -150,7 +154,9 @@ final class MandoTactil extends View {
     /** Los controles con capacidad que se ven en cada disposicion (el resto dependen de cosas que aun no se leen). */
     private static Set<String> capacidades(String disposicion, int claseArma) {
         switch (disposicion) {
-            case "on_foot": return conjunto("near_vehicle", "interaction");
+            // "on_foot#1": el juego espera un si o un no (nativeDialogo)
+            case "on_foot": return claseArma == 1 ? conjunto("near_vehicle", "interaction", "dialogue")
+                                                  : conjunto("near_vehicle", "interaction");
             // el ataque de la esquina segun el arma: disparar, golpear (bate, cuchillo...), lanzar o la camara
             case "combat":
                 return conjunto("near_vehicle", claseArma == CLASE_CUERPO_A_CUERPO ? "melee_weapon"
@@ -175,6 +181,12 @@ final class MandoTactil extends View {
     private static String base(String clave) {
         int i = clave.indexOf('#');
         return i < 0 ? clave : clave.substring(0, i);
+    }
+
+    /** El valor del stick cuyo cuadrado es v (con su signo), entre -1 y 1. */
+    private static float lineal(float v) {
+        float a = (float) Math.sqrt(Math.min(Math.abs(v), 1f));
+        return v < 0 ? -a : a;
     }
 
     private static Set<String> conjunto(String... valores) { return new HashSet<>(Arrays.asList(valores)); }
@@ -1174,17 +1186,18 @@ final class MandoTactil extends View {
         }
         if (ahora - ultimoContexto > 150) {
             ultimoContexto = ahora;
-            int contexto = 0, clase = 0;
+            int contexto = 0, clase = 0, dialogo = 0;
             try {
                 contexto = nativeContexto();
                 clase = nativeArma();
+                dialogo = nativeDialogo();
                 int idioma = nativeIdioma();
                 if (idioma >= 0 && idioma != Textos.idioma) { Textos.idioma = idioma; invalidate(); }
             } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
             String nombre = contexto > 0 && contexto < DISPOSICIONES.length ? DISPOSICIONES[contexto] : null;
             // con arma, la disposicion depende de su clase (el boton de ataque); el coche, de si lleva suspension hidraulica
             cambiar("combat".equals(nombre) || "car".equals(nombre) || "helicopter".equals(nombre) || "plane".equals(nombre)
-                ? nombre + "#" + clase : nombre);
+                ? nombre + "#" + clase : "on_foot".equals(nombre) && dialogo == 1 ? "on_foot#1" : nombre);
             int hace = -1;
             try { nativeHud(hudDerecha); hace = nativePadHace(); } catch (UnsatisfiedLinkError e) { /* libmain.so aun no */ }
             boolean ocultar = ocultarConMando && !editando
@@ -1260,9 +1273,11 @@ final class MandoTactil extends View {
                 restoY -= dy;
             } else if (!flechas) {
                 // (con unas flechas pulsadas el stick derecho es suyo: la camara no se lo quita)
+                // el juego eleva el stick al cuadrado al apuntar (CCam::Process_AimWeapon: |x|*x): con la raiz, el giro
+                // es proporcional a lo que se desliza el dedo, y un movimiento lento tambien apunta (#53)
                 float k = 0.09f * sensibilidad / Math.max(1, escala);
-                ejes[EJE_RX] = limitar(camaraDX * k, -1, 1);
-                ejes[EJE_RY] = limitar(camaraDY * k, -1, 1);
+                ejes[EJE_RX] = apuntando ? lineal(camaraDX * k) : limitar(camaraDX * k, -1, 1);
+                ejes[EJE_RY] = apuntando ? lineal(camaraDY * k) : limitar(camaraDY * k, -1, 1);
             }
         }
         camaraDX = camaraDY = 0;

@@ -1245,7 +1245,8 @@
       "contexts": [
         "minigames",
         "precision_activity",
-        "menu"
+        "menu",
+        "lowrider"
       ],
       "input_type": "digital",
       "behavior": "press",
@@ -1259,7 +1260,8 @@
       "contexts": [
         "minigames",
         "precision_activity",
-        "menu"
+        "menu",
+        "lowrider"
       ],
       "input_type": "digital",
       "behavior": "press",
