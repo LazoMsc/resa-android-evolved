@@ -180,6 +180,7 @@ final class MenuMods {
         File carpeta = new File(new File(android.os.Environment.getExternalStorageDirectory(), InicioActivity.CARPETA),
                                 "modloader");
         lista.addView(cabecera(actividad, String.format(Textos.t(Textos.MODLOADER), carpeta.getAbsolutePath()), d));
+        ModPlan.controls(actividad, lista);
         List<String[]> mods = new ArrayList<>();
         File f = new File(InformeFallos.carpeta(), "modloader.txt");
         if (f.isFile()) {

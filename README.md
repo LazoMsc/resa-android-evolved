@@ -99,3 +99,7 @@ ctest --test-dir .build/desktop -C Debug --output-on-failure
 - [pl_mpeg](https://github.com/phoboslab/pl_mpeg) (MIT), para los vídeos de la intro.
 
 Grand Theft Auto y San Andreas son marcas de Take-Two Interactive Software. Este proyecto no está respaldado ni aprobado por ellos.
+
+## ModLoader 2.0 preliminar
+
+Manifiestos opcionales, prioridades y activación persistentes, modo seguro, instalación ZIP y sustitución experimental de PNG. Incluye detección ampliada de mandos Android. [Documentación y límites](docs/modloader/README.md) · [SDK](tools/resa_mod_sdk/README.md).

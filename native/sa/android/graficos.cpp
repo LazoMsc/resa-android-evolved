@@ -6,6 +6,8 @@
 //
 //   etapa=filtro_color   en lugar del filtro de color del juego (CPostEffects::ColourFilter), con sus colores
 //   etapa=final          despues de los demas efectos, antes del HUD
+//   mipmaps=1            la imagen con mipmaps: texture2D(u_escena, uv, bias) da la imagen desenfocada (u_mips niveles)
+//   profundidad=1        la profundidad del mundo en u_profundidad (resa_distancia, resa_cielo: graficos_gl.cpp)
 //
 // [general] puede encender efectos del juego: radiosidad=1 (el brillo de PS2, CPostEffects::m_bRadiosity).
 // Los uniformes que recibe el shader estan en graficos_gl.cpp (CABECERA). Varios mods: sus pases van por el orden de
@@ -42,6 +44,7 @@ struct Pase
     std::string codigo;
     Etapa etapa;
     float param[8];
+    int opciones;  // RESA_FX_*
 };
 
 std::vector<Pase> pases;
@@ -164,6 +167,10 @@ void CargarMod(const std::string &ini)
                 LeerReales(valor, actual.param, 4);
             else if (clave == "param2")
                 LeerReales(valor, actual.param + 4, 4);
+            else if (clave == "mipmaps" && atoi(valor.c_str()))
+                actual.opciones |= RESA_FX_MIPMAPS;
+            else if (clave == "profundidad" && atoi(valor.c_str()))
+                actual.opciones |= RESA_FX_PROFUNDIDAD;
         }
     }
     fprintf(stderr, "graficos: mod %s cargado\n", mod.c_str());
@@ -211,10 +218,18 @@ void Encolar(Etapa etapa, const RwRGBA *c1, const RwRGBA *c2)
     d.clima[2] = CCustomBuildingDNPipeline::GetDNBalanceParam();
     d.clima[3] = CWeather::Foggyness;
     d.tiempo = (float)(CTimer::GetTimeInMilliseconds() % 3600000u) / 1000.0f;
+    if (Scene.camera) {
+        d.cerca = RwCameraGetNearClipPlane(Scene.camera);
+        d.lejos = RwCameraGetFarClipPlane(Scene.camera);
+        const RwV2d *v = RwCameraGetViewWindow(Scene.camera);
+        d.ventana[0] = v->x;
+        d.ventana[1] = v->y;
+    }
     for (size_t i = 0; i < pases.size(); i++) {
         if (pases[i].etapa != etapa)
             continue;
         d.pase = (int)i;
+        d.opciones = pases[i].opciones;
         memcpy(d.param, pases[i].param, sizeof(d.param));
         resa_fx_encolar(&d);
     }

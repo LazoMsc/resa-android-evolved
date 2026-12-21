@@ -1,0 +1,56 @@
+diff --git a/src/Game/RwStuff/TxdStore.cpp b/src/Game/RwStuff/TxdStore.cpp
+index bef7262..c186f81 100644
+--- a/src/Game/RwStuff/TxdStore.cpp
++++ b/src/Game/RwStuff/TxdStore.cpp
+@@ -161,10 +161,51 @@ bool CTxdStore::LoadTxd(int32 index, const char *pFilename)
+     return bResult;
+ }
+ 
++#ifdef __ANDROID__
++#include "rtpng.h"
++extern "C" const char *resa_png(unsigned hash, const char *name);
++
++extern "C" bool resa_inspect_enabled();
++extern "C" bool resa_has_textures();
++extern "C" void resa_inspect(unsigned, const char *, int, int, int, int);
++
++static RwTexture *ResaReplace(RwTexture *tex, void *data)
++{
++    RwRaster *old = RwTextureGetRaster(tex);
++    if (old && resa_inspect_enabled())
++        resa_inspect(static_cast<TxdDef *>(data)->m_hashKey, tex->name, old->width, old->height,
++                     RwRasterGetFormat(old), tex->refCount);
++    const char *path = resa_png(static_cast<TxdDef *>(data)->m_hashKey, RwTextureGetName(tex));
++    if (!path || !old) return tex;
++    RwImage *image = RtPNGImageRead(path);
++    if (!image) return tex;
++    RwInt32 w,h,depth,flags;
++    int type = rwRASTERTYPETEXTURE;
++    if (RwRasterGetFormat(old) & rwRASTERFORMATMIPMAP)
++        type |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
++    if (RwImageFindRasterFormat(image,type,&w,&h,&depth,&flags)
++        && w == image->width && h == image->height) {
++        RwRaster *r = RwRasterCreate(w,h,depth,flags);
++        if (r) {
++            if (RwRasterSetFromImage(r,image) && RwTextureSetRaster(tex,r))
++                RwRasterDestroy(old);
++            else
++                RwRasterDestroy(r);
++        }
++    }
++    RwImageDestroy(image);
++    return tex;
++}
++#endif
++
+ void CTxdStore::SetupTxdParent(int32 index)
+ {
+     TxdDef *pTxdDef = ms_pTxdPool->GetSlot(index);
+ 
++#ifdef __ANDROID__
++    if (resa_has_textures() || resa_inspect_enabled())
++        RwTexDictionaryForAllTextures(pTxdDef->pTxd, ResaReplace, pTxdDef);
++#endif
+     if (pTxdDef->parentId != -1)
+     {
+         TxdDef *pParentTxdDef = ms_pTxdPool->GetSlot(pTxdDef->parentId);

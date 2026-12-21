@@ -10,6 +10,20 @@
 #include <map>
 #include <string>
 
+// GL ES 3.0 (los pases solo se dibujan con glBlitFramebuffer, que es de 3.0)
+#ifndef GL_DEPTH24_STENCIL8
+#define GL_DEPTH24_STENCIL8 0x88F0
+#endif
+#ifndef GL_DEPTH_STENCIL
+#define GL_DEPTH_STENCIL 0x84F9
+#endif
+#ifndef GL_UNSIGNED_INT_24_8
+#define GL_UNSIGNED_INT_24_8 0x84FA
+#endif
+#ifndef GL_DEPTH_STENCIL_ATTACHMENT
+#define GL_DEPTH_STENCIL_ATTACHMENT 0x821A
+#endif
+
 #include "../../../upstream/sa_modern/port/linux/renderer/glue/resa_fx.h"
 
 // graficos.cpp: el codigo del shader de un pase (NULL si no hay), y su nombre para el log
@@ -25,7 +39,12 @@ const char VERTICES[] = "attribute vec2 a_posicion;\n"
                         "    gl_Position = vec4(a_posicion, 0.0, 1.0);\n"
                         "}\n";
 
-const char CABECERA[] = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
+// la extension va antes de cualquier otra cosa del shader: con ella resa_nivel lee un nivel exacto de la imagen
+const char CABECERA[] = "#ifdef GL_EXT_shader_texture_lod\n"
+                        "#extension GL_EXT_shader_texture_lod : enable\n"
+                        "#define RESA_LOD 1\n"
+                        "#endif\n"
+                        "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
                         "precision highp float;\n"
                         "#else\n"
                         "precision mediump float;\n"
@@ -37,21 +56,53 @@ const char CABECERA[] = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
                         "uniform vec4 u_color1;\n"
                         "uniform vec4 u_color2;\n"
                         "uniform vec4 u_clima;\n"
+                        "uniform float u_aspecto;\n"
                         "uniform float u_tiempo;\n"
                         "uniform vec4 u_param;\n"
                         "uniform vec4 u_param2;\n"
+                        // la version de esta cabecera: 2 tiene u_mips, u_profundidad y las funciones resa_*
+                        "#define RESA_FX 2\n"
+                        // mipmaps=1: el ultimo nivel de u_escena, el de 1 pixel (0 sin mipmaps); resa_nivel(uv, n) lee el nivel n
+                        "uniform float u_mips;\n"
+                        // profundidad=1: la del mundo (1 en el cielo), u_hay_profundidad 1 si se pudo copiar
+                        "uniform sampler2D u_profundidad;\n"
+                        "uniform float u_hay_profundidad;\n"
+                        "uniform vec2 u_planos;\n"   // cerca y lejos de la camara, en metros
+                        "uniform vec2 u_ventana;\n"  // tangentes de medio angulo de vision
+                        // el nivel n de u_escena (0 la imagen, u_mips la media); sin la extension n es un bias, que solo
+                        // equivale al nivel con coordenadas que avanzan un pixel por pixel y fuera de ramas
+                        "vec4 resa_nivel(vec2 uv, float n) {\n"
+                        "#ifdef RESA_LOD\n"
+                        "    return texture2DLodEXT(u_escena, uv, n);\n"
+                        "#else\n"
+                        "    return texture2D(u_escena, uv, n);\n"
+                        "#endif\n"
+                        "}\n"
+                        "float resa_profundidad(vec2 uv) { return texture2D(u_profundidad, uv).r; }\n"
+                        "float resa_cielo(vec2 uv) { return u_hay_profundidad * step(0.999999, resa_profundidad(uv)); }\n"
+                        // la distancia a lo largo de la vista, en metros (glFrustum, profundidad de 0 a 1)
+                        "float resa_distancia(vec2 uv) {\n"
+                        "    float z = resa_profundidad(uv) * 2.0 - 1.0;\n"
+                        "    return 2.0 * u_planos.x * u_planos.y / (u_planos.y + u_planos.x - z * (u_planos.y - u_planos.x));\n"
+                        "}\n"
+                        // la posicion en el espacio de la vista (x derecha, y arriba, z la distancia)
+                        "vec3 resa_posicion(vec2 uv) {\n"
+                        "    float d = resa_distancia(uv);\n"
+                        "    return vec3((uv * 2.0 - 1.0) * u_ventana * d, d);\n"
+                        "}\n"
                         "#line 1\n";
 
 struct Programa
 {
     GLuint id;
-    GLint texel, resolucion, color1, color2, clima, tiempo, param, param2;
+    GLint texel, resolucion, color1, color2, clima, aspecto, tiempo, param, param2;
+    GLint mips, hayProf, planos, ventana;
     bool fallo;
 };
 
 std::map<int, Programa> programas;
-GLuint cuadro, textura;
-int texAncho, texAlto;
+GLuint cuadro, textura, texProf, fbProf;
+int texAncho, texAlto, profAncho, profAlto;
 
 GLuint Compilar(GLenum tipo, const char *const *partes, int n, const char *nombre)
 {
@@ -113,13 +164,19 @@ Programa *ElPrograma(int pase)
     p.color1 = glGetUniformLocation(prog, "u_color1");
     p.color2 = glGetUniformLocation(prog, "u_color2");
     p.clima = glGetUniformLocation(prog, "u_clima");
+    p.aspecto = glGetUniformLocation(prog, "u_aspecto");
     p.tiempo = glGetUniformLocation(prog, "u_tiempo");
     p.param = glGetUniformLocation(prog, "u_param");
     p.param2 = glGetUniformLocation(prog, "u_param2");
+    p.mips = glGetUniformLocation(prog, "u_mips");
+    p.hayProf = glGetUniformLocation(prog, "u_hay_profundidad");
+    p.planos = glGetUniformLocation(prog, "u_planos");
+    p.ventana = glGetUniformLocation(prog, "u_ventana");
     GLint antes;
     glGetIntegerv(GL_CURRENT_PROGRAM, &antes);
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, "u_escena"), 0);
+    glUniform1i(glGetUniformLocation(prog, "u_profundidad"), 1);
     glUseProgram(antes);
     p.fallo = false;
     fprintf(stderr, "graficos: shader de %s listo\n", nombre);
@@ -151,7 +208,49 @@ extern "C" unsigned resa_fx_textura(int ancho, int alto)
     return textura;
 }
 
-extern "C" void resa_fx_dibujar(const ResaFxDatos *d, unsigned tex)
+extern "C" unsigned resa_fx_profundidad(int ancho, int alto, unsigned *framebuffer)
+{
+    static bool fallo;
+    if (fallo)
+        return 0;
+    if (ancho != profAncho || alto != profAlto) {
+        GLint activa, antes, fb;
+        glGetIntegerv(GL_ACTIVE_TEXTURE, &activa);
+        glActiveTexture(GL_TEXTURE0);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &antes);
+        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fb);
+        if (!texProf) {
+            glGenTextures(1, &texProf);
+            glGenFramebuffers(1, &fbProf);
+        }
+        glBindTexture(GL_TEXTURE_2D, texProf);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, ancho, alto, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8,
+                     NULL);
+        // la profundidad no se filtra en GL ES 3.0
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbProf);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, texProf, 0);
+        GLenum estado = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+        glBindFramebuffer(GL_FRAMEBUFFER, fb);
+        glBindTexture(GL_TEXTURE_2D, antes);
+        glActiveTexture(activa);
+        if (estado != GL_FRAMEBUFFER_COMPLETE || glGetError() != GL_NO_ERROR) {
+            fprintf(stderr, "graficos: sin textura de profundidad (0x%x): los pases siguen sin ella\n", estado);
+            fallo = true;
+            return 0;
+        }
+        profAncho = ancho;
+        profAlto = alto;
+        fprintf(stderr, "graficos: profundidad %dx%d\n", ancho, alto);
+    }
+    *framebuffer = fbProf;
+    return texProf;
+}
+
+extern "C" void resa_fx_dibujar(const ResaFxDatos *d, unsigned tex, unsigned prof)
 {
     Programa *p = ElPrograma(d->pase);
     if (!p)
@@ -200,6 +299,29 @@ extern "C" void resa_fx_dibujar(const ResaFxDatos *d, unsigned tex)
     glViewport(0, 0, d->ancho, d->alto);
     glUseProgram(p->id);
     glBindTexture(GL_TEXTURE_2D, tex);
+    float niveles = 0.0f;
+    if (d->opciones & RESA_FX_MIPMAPS) {
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        // el indice del ultimo nivel (el de 1 pixel, la media de la imagen)
+        for (int lado = d->ancho > d->alto ? d->ancho : d->alto; lado > 1; lado >>= 1)
+            niveles += 1.0f;
+    } else {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    }
+    GLint tex1 = 0;
+    glActiveTexture(GL_TEXTURE1);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex1);
+    glBindTexture(GL_TEXTURE_2D, prof);
+    glActiveTexture(GL_TEXTURE0);
+    if (p->mips >= 0)
+        glUniform1f(p->mips, niveles);
+    if (p->hayProf >= 0)
+        glUniform1f(p->hayProf, prof ? 1.0f : 0.0f);
+    if (p->planos >= 0)
+        glUniform2f(p->planos, d->cerca, d->lejos);
+    if (p->ventana >= 0)
+        glUniform2f(p->ventana, d->ventana[0], d->ventana[1]);
     if (p->texel >= 0)
         glUniform2f(p->texel, 1.0f / d->ancho, 1.0f / d->alto);
     if (p->resolucion >= 0)
@@ -210,6 +332,8 @@ extern "C" void resa_fx_dibujar(const ResaFxDatos *d, unsigned tex)
         glUniform4fv(p->color2, 1, d->color2);
     if (p->clima >= 0)
         glUniform4fv(p->clima, 1, d->clima);
+    if (p->aspecto >= 0 && d->alto > 0)
+        glUniform1f(p->aspecto, (float)d->ancho / d->alto);
     if (p->tiempo >= 0)
         glUniform1f(p->tiempo, d->tiempo);
     if (p->param >= 0)
@@ -222,6 +346,9 @@ extern "C" void resa_fx_dibujar(const ResaFxDatos *d, unsigned tex)
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
     // de vuelta
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, tex1);
+    glActiveTexture(GL_TEXTURE0);
     glBindBuffer(GL_ARRAY_BUFFER, attrBuffer);
     glVertexAttribPointer(0, attrTam, attrTipo, attrNorm, attrPaso, attrPuntero);
     if (!attrActivo)

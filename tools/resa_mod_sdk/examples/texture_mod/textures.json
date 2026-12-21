@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "textures": [
+    {
+      "texture": "example_surface",
+      "dictionary": "example",
+      "replacement": "sample.png"
+    }
+  ]
+}

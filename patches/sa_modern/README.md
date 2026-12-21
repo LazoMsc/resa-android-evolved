@@ -6,6 +6,9 @@
 ```
 git -C upstream/sa_modern checkout c529eb8
 git -C upstream/sa_modern apply ../../patches/sa_modern/0001-resa-android.patch
+git -C upstream/sa_modern apply ../../patches/sa_modern/0002-modloader.patch
+git -C upstream/sa_modern apply ../../patches/sa_modern/0003-android-gamepads.patch
+git -C upstream/sa_modern apply ../../patches/sa_modern/0004-graficos-mipmaps-profundidad.patch
 ```
 
 Todo va bajo `#ifdef __ANDROID__`:
@@ -17,4 +20,4 @@ Todo va bajo `#ifdef __ANDROID__`:
   (`$RESA_RESOLUCION`) y el contador de FPS (`resa_fotograma`);
 - CLEO: los ganchos que llaman a `native/sa/android/cleo.cpp` (órdenes 0A8C+, arranque, no guardar los scripts CLEO, GXT propios).
 
-Para regenerarlo: `git -C upstream/sa_modern diff > patches/sa_modern/0001-resa-android.patch`.
+Los parches se aplican en orden y cada uno parte del anterior: un cambio nuevo va en el parche de su tema, generado como la diferencia entre `c529eb8` con los parches anteriores aplicados y el árbol actual. `0004` añade a los pases de gráficos los mipmaps de la imagen y la copia de la profundidad del mundo (ver `docs/modloader/SHADER_API.md`).

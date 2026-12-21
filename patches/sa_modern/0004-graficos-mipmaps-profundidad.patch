@@ -1,0 +1,87 @@
+diff --git a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
+index 8d0e0c0..ceb29e7 100644
+--- a/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
++++ b/port/linux/renderer/RWMBR/SDK/rq/es2/RQES2Texture.cpp
+@@ -782,7 +782,25 @@ void RQ_Command_rqResaPostFx(char *&qData)
+     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+     ES2RenderTarget::ResolveBackBuffer();
+     glBindFramebuffer(GL_FRAMEBUFFER, currentTarget ? currentTarget->frameBuffer : ES2RenderTarget::backBuffer);
+-    resa_fx_dibujar(&datos, textura);
++    // la profundidad, si el pase la pide: una vez que falla (el driver no copia la de un back buffer multimuestreado,
++    // por ejemplo), el pase sigue sin ella
++    static bool sinProfundidad;
++    GLuint profundidad = 0, fbProf = 0;
++    if ((datos.opciones & RESA_FX_PROFUNDIDAD) && !sinProfundidad)
++        profundidad = resa_fx_profundidad(datos.ancho, datos.alto, &fbProf);
++    if (profundidad) {
++        while (glGetError() != GL_NO_ERROR)
++            ;
++        glBindFramebuffer(GL_FRAMEBUFFER, fbProf);
++        bool bien = PortRendererBlitDepthFromBackBuffer(datos.ancho, datos.alto) && glGetError() == GL_NO_ERROR;
++        glBindFramebuffer(GL_FRAMEBUFFER, currentTarget ? currentTarget->frameBuffer : ES2RenderTarget::backBuffer);
++        if (!bien) {
++            fprintf(stderr, "graficos: no se puede copiar la profundidad: los pases siguen sin ella\n");
++            sinProfundidad = true;
++            profundidad = 0;
++        }
++    }
++    resa_fx_dibujar(&datos, textura, profundidad);
+     invalidateActiveAttribs = true;
+ }
+ 
+diff --git a/port/linux/renderer/glue/resa_fx.h b/port/linux/renderer/glue/resa_fx.h
+index acfda4f..59cbb15 100644
+--- a/port/linux/renderer/glue/resa_fx.h
++++ b/port/linux/renderer/glue/resa_fx.h
+@@ -13,11 +13,22 @@ struct ResaFxDatos
+     float clima[4];    // lluvia, bajo el agua, dia/noche (0 de dia, 1 de noche), niebla
+     float tiempo;      // segundos de juego
+     float param[8];    // los del .ini del pase
++    int opciones;      // RESA_FX_*: lo que el pase pide ademas de la imagen
++    float cerca, lejos;  // los planos de la camara (metros), para pasar la profundidad a distancia
++    float ventana[2];    // la ventana de la camara (tangentes de medio angulo de vision, horizontal y vertical)
+ };
+ 
++#define RESA_FX_MIPMAPS 1      // la copia de la imagen con mipmaps (texture2D con bias: desenfoques amplios baratos)
++#define RESA_FX_PROFUNDIDAD 2  // la profundidad del mundo en otra textura (u_profundidad)
++
+ // hilo del juego: un pase a la cola de render
+ extern "C" void resa_fx_encolar(const ResaFxDatos *datos);
+ // hilo de OpenGL: la textura para la copia de la imagen, de ese tamano (creada o cambiada)
+ extern "C" unsigned resa_fx_textura(int ancho, int alto);
+-// hilo de OpenGL: el pase sobre el framebuffer enlazado, leyendo la textura; deja OpenGL como estaba
+-extern "C" void resa_fx_dibujar(const ResaFxDatos *datos, unsigned textura);
++// hilo de OpenGL: la textura de profundidad, de ese tamano, y el framebuffer que la tiene (0 si no se puede)
++extern "C" unsigned resa_fx_profundidad(int ancho, int alto, unsigned *framebuffer);
++// hilo de OpenGL: el pase sobre el framebuffer enlazado, leyendo las texturas (profundidad 0 si no la hay); deja
++// OpenGL como estaba
++extern "C" void resa_fx_dibujar(const ResaFxDatos *datos, unsigned textura, unsigned profundidad);
++// rwmbr_gl.cpp: copia la profundidad del back buffer (0,0)-(ancho,alto) al framebuffer de dibujo enlazado
++bool PortRendererBlitDepthFromBackBuffer(int ancho, int alto);
+diff --git a/port/linux/renderer/glue/rwmbr_gl.cpp b/port/linux/renderer/glue/rwmbr_gl.cpp
+index 6ea17df..cec5842 100644
+--- a/port/linux/renderer/glue/rwmbr_gl.cpp
++++ b/port/linux/renderer/glue/rwmbr_gl.cpp
+@@ -252,6 +252,22 @@ void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1,
+         glEnable(GL_SCISSOR_TEST);
+ }
+ 
++// reSA (glue/resa_fx.h): la profundidad del back buffer al framebuffer de dibujo enlazado, del mismo formato
++// (DEPTH24_STENCIL8); de uno multimuestreado se resuelve en la copia
++bool PortRendererBlitDepthFromBackBuffer(int width, int height)
++{
++    if (!blitFramebuffer || !backFramebuffer)
++        return false;
++    GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
++    if (scissor)
++        glDisable(GL_SCISSOR_TEST);
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
++    blitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
++    if (scissor)
++        glEnable(GL_SCISSOR_TEST);
++    return true;
++}
++
+ void PortRendererReadPixels(int x, int y, int width, int height, void *pixels)
+ {
+     GLint framebuffer = 0;

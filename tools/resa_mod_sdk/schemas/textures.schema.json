@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "required": [
+    "version",
+    "textures"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "textures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "texture",
+          "replacement"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "texture": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_. -]{1,32}$"
+          },
+          "dictionary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replacement": {
+            "type": "string",
+            "pattern": "\\.png$"
+          }
+        }
+      }
+    }
+  }
+}

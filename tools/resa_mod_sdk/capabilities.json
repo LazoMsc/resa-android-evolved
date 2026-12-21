@@ -1,0 +1,30 @@
+{
+  "api_version": "2.0-preview",
+  "package": "org.resa.evolved",
+  "device_requirements": [
+    "arm64-v8a",
+    "API 26",
+    "GLES 2.0"
+  ],
+  "features": {
+    "manifest_resolution": "PARTIAL",
+    "zip_install": "PARTIAL",
+    "individual_texture_replacement": "EXPERIMENTAL",
+    "texture_inspector": "IMPLEMENTED_NOT_TESTED",
+    "shader_passes": "PARTIAL",
+    "mod_manager": "PARTIAL",
+    "sdk": "PARTIAL",
+    "gamepad_fallback": "IMPLEMENTED_NOT_TESTED",
+    "materials": "PENDING",
+    "lighting": "PENDING",
+    "settings": "PENDING",
+    "events": "PENDING",
+    "depth_texture": "EXPERIMENTAL",
+    "scene_mipmaps": "EXPERIMENTAL",
+    "render_targets": "PENDING",
+    "reflections": "PENDING",
+    "shadows": "PENDING",
+    "zip_update": "PENDING",
+    "gpu_budget": "PENDING"
+  }
+}

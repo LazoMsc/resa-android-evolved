@@ -1,0 +1,7 @@
+# Auditoría parcial
+
+main limpia al inicio. sa_modern c529eb8 con parches locales, RWMBR GLES 2 y SDL2. tools/sa_android.py usa CMake 3.31.6, Ninja y NDK 28.2.13676358. tools/build_sa_apk.py empaqueta android_sa para SDK 36. El script build_android del laboratorio táctil es independiente.
+
+modloader.cpp construye IMG, player.img y sustituciones por nombre para DFF, TXD, COL, IPL, sonido y datos. modloader_fusion.cpp combina IDE y tablas. gtasa_fopen redirige aperturas. cleo.cpp recibe scripts. Graficos PS2 usa filtro_color y radiosidad en CPostEffects. graficos.cpp lee INI y graficos_gl.cpp gestiona programas. SaActivity gestiona SDL y MandoTactil. MenuMods mostraba informes. No se auditó cada pipeline ni cada subsistema de clima, agua y sombras.
+
+Referencias consultadas sin importar código ni dependencias. [librw](https://github.com/aap/librw) como referencia de RenderWare, [Mod Loader](https://github.com/thelink2012/modloader) para organización, [AML](https://github.com/AndroidModLoader/AndroidModLoader) para extensibilidad, [SkyGFX](https://github.com/dwisaktihanifan99/GTASA_SkyGFXMobile), [Project2DFX](https://github.com/AndroidModLoader/Project2DFX_Mobile) y [DeferredSA](https://github.com/jeffoliveira977/DeferredSA) para estudiar etapas, luces y buffers. [KTX](https://github.com/KhronosGroup/KTX-Software) y [Basis](https://github.com/BinomialLLC/basis_universal) quedan para evaluar compresión. No se confirmó librw/librw ni se seleccionaron versiones externas.

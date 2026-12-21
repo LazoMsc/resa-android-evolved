@@ -1,0 +1,55 @@
+--- a/port/linux/platform/window_sdl2.cpp
++++ b/port/linux/platform/window_sdl2.cpp
+@@ -415,23 +415,48 @@
+     if (testPads && !SDL_JoystickIsVirtual(index))
+         return "not a virtual pad ($GTASA_PORT_TEST_PAD)";
+ #ifdef __ANDROID__
+-    // reSA: Android da como mando sensores sin VID/PID (el lector de huellas, uinput-fpc); un mando de verdad los tiene
+-    if (SDL_JoystickGetDeviceVendor(index) == 0 && SDL_JoystickGetDeviceProduct(index) == 0)
+-        return "no VID/PID (an Android sensor such as the fingerprint reader)";
+     // reSA (#48): Android da tambien por mando las teclas multimedia de un teclado o un raton inalambrico ("Logitech USB
+     // Receiver Consumer Control") y los lectores de huellas de algunos Xiaomi ("uinput-fpc", "uinput-goodix")
+     if (const char *nombre = SDL_JoystickNameForIndex(index)) {
+         if (strstr(nombre, "Consumer Control") || strstr(nombre, "System Control"))
+             return "a keyboard's or mouse's control interface";
+-        if (strncmp(nombre, "uinput-", 7) == 0)
++        if (strstr(nombre, "uinput-fpc") || strstr(nombre, "uinput-goodix") ||
++            strstr(nombre, "fingerprint") || strstr(nombre, "Accelerometer"))
+             return "an Android sensor (the fingerprint reader)";
+     }
+ #endif
+     if (SDL_IsGameController(index))
+         return NULL;
++#ifdef __ANDROID__
++    // Algunos mandos Bluetooth no publican VID/PID ni perfil. Exigir controles de juego
++    // antes de crear un perfil con el orden de botones de SDL_sysjoystick.c (Android).
++    SDL_Joystick *probe = SDL_JoystickOpen(index);
++    if (!probe)
++        return "cannot open joystick";
++    int axes = SDL_JoystickNumAxes(probe);
++    int hats = SDL_JoystickNumHats(probe);
++    int buttons = SDL_JoystickNumButtons(probe);
++    SDL_JoystickClose(probe);
++    if (buttons < 4 || (axes < 2 && hats < 1))
++        return "no gamepad axes or buttons";
++    char guid[33], mapping[512];
++    SDL_JoystickGetGUIDString(SDL_JoystickGetDeviceGUID(index), guid, sizeof(guid));
++    SDL_snprintf(mapping, sizeof(mapping),
++        "%s,Android Gamepad,a:b0,b:b1,x:b2,y:b3,back:b4,guide:b5,start:b6,"
++        "leftstick:b7,rightstick:b8,leftshoulder:b9,rightshoulder:b10,%s%s%s%s", guid,
++        hats ? "dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8," :
++               "dpup:b11,dpdown:b12,dpleft:b13,dpright:b14,",
++        axes >= 2 ? "leftx:a0,lefty:a1," : "",
++        axes >= 4 ? "rightx:a2,righty:a3," : "",
++        axes >= 6 ? "lefttrigger:a4,righttrigger:a5," : "lefttrigger:b15,righttrigger:b16,");
++    if (SDL_GameControllerAddMapping(mapping) < 0 || !SDL_IsGameController(index))
++        return "cannot register Android gamepad mapping";
++    return NULL;
++#else
+     if (SDL_JoystickGetDeviceType(index) != SDL_JOYSTICK_TYPE_UNKNOWN)
+         return NULL;
+     return "not a game controller and of unknown type (a keyboard's or mouse's control interface?)";
++#endif
+ }
+ 
+ bool IsPad(SDL_JoystickID id)

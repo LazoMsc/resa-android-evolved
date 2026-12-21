@@ -118,6 +118,8 @@ public final class SaActivity extends SDLActivity {
     @Override
     protected void onActivityResult(int peticion, int resultado, Intent datos) {
         super.onActivityResult(peticion, resultado, datos);
+        if (peticion == ModZip.REQUEST && resultado == RESULT_OK && datos != null && datos.getData() != null)
+            ModZip.inspect(this, datos.getData());
         if (peticion != PEDIR_CONTROLES || mando == null) return;
         List<Uri> uris = new ArrayList<>();
         if (resultado == RESULT_OK && datos != null) {
@@ -149,6 +151,7 @@ public final class SaActivity extends SDLActivity {
             android.util.Log.e("reSA", "calidad", e);
         }
         File datos = new File(Environment.getExternalStorageDirectory(), InicioActivity.CARPETA);
+        ModPlan.prepare(this, new File(datos, "modloader"));
         return new String[] { "--data", datos.getAbsolutePath() };
     }
 }

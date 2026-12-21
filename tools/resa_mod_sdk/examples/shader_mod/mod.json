@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "org.example.shader",
+  "name": "Shader",
+  "version": "1.0.0",
+  "priority": 10,
+  "dependencies": [],
+  "conflicts": []
+}

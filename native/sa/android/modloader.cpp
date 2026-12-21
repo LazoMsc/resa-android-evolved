@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <map>
+#include <sstream>
 #include <set>
 #include <string>
 #include <vector>
@@ -119,10 +120,18 @@ void Recorrer(const std::string &dir, const std::string &mod, std::vector<Archiv
     }
     closedir(d);
     std::sort(nombres.begin(), nombres.end(), AntesSinMayusculas);
+    if (mod.empty() && getenv("RESA_MOD_ORDER")) {
+        std::set<std::string> found(nombres.begin(), nombres.end());
+        nombres.clear();
+        std::istringstream plan(getenv("RESA_MOD_ORDER"));
+        for (std::string name; std::getline(plan, name);)
+            if (found.erase(name))
+                nombres.push_back(name);
+    }
     for (size_t i = 0; i < nombres.size(); i++) {
         std::string ruta = dir + "/" + nombres[i];
         struct stat st;
-        if (stat(ruta.c_str(), &st) != 0)
+        if (lstat(ruta.c_str(), &st) != 0)
             continue;
         if (S_ISDIR(st.st_mode)) {
             Recorrer(ruta, mod.empty() ? nombres[i] : mod, salida);
@@ -331,7 +340,7 @@ bool ImgPropio(const std::string &resa, const std::string &nombre, const std::ve
     std::string firma = Firma(entradas);
     std::string archivoFirma = resa + "/" + nombre + ".firma";
     struct stat st;
-    if (stat(ruta.c_str(), &st) == 0 && LeerTexto(archivoFirma) == firma)
+    if (lstat(ruta.c_str(), &st) == 0 && LeerTexto(archivoFirma) == firma)
         return true;
     fprintf(stderr, "modloader: preparando modloader/.resa/%s (%d entradas)\n", nombre.c_str(), (int)entradas.size());
     bool ok = EscribirImg(ruta, entradas);
@@ -596,4 +605,74 @@ void ResaModloaderPlugins(std::vector<std::string> *salida)
 {
     Asegurar();
     salida->insert(salida->end(), plugins.begin(), plugins.end());
+}
+
+// Indice inmutable en el proceso SDL. La primera regla aplicable gana.
+typedef std::map<std::string, std::pair<size_t, std::string> > TextureRules;
+static TextureRules ReadRules()
+{
+    TextureRules result;
+    const char *raw = getenv("RESA_TEXTURES");
+    std::istringstream input(raw ? raw : "");
+    for (std::string key, path; std::getline(input,key) && std::getline(input,path);)
+        result.insert(std::make_pair(Minusculas(key), std::make_pair(result.size(),path)));
+    return result;
+}
+
+extern "C" const char *resa_png(unsigned hash, const char *name)
+{
+    static const TextureRules rules = ReadRules();
+    char id[16];
+    snprintf(id,sizeof(id),"%u",hash);
+    if (rules.empty()) return NULL;
+    std::string suffix = "/" + Minusculas(std::string(name, strnlen(name,32)));
+    TextureRules::const_iterator a = rules.find(id+suffix), b = rules.find("*"+suffix);
+    if (a == rules.end() || (b != rules.end() && b->second.first < a->second.first)) a = b;
+    if (a == rules.end()) return NULL;
+    const char *path = a->second.second.c_str();
+    FILE *f = fopen(path,"rb");
+    if (!f) return NULL;
+    unsigned char h[24];
+    bool ok = fread(h,1,sizeof(h),f)==sizeof(h) && !memcmp(h,"\211PNG\r\n\032\n",8)
+        && !memcmp(h+12,"IHDR",4);
+    fclose(f);
+    if (!ok) return NULL;
+    for (int i=16; i<=20; i+=4) {
+        unsigned n = h[i+2]*256u+h[i+3];
+        if (h[i] || h[i+1] || !n || n>2048 || (n & (n-1))) return NULL;
+    }
+    return path;
+}
+
+extern "C" bool resa_inspect_enabled()
+{
+    const char *flag = getenv("RESA_INSPECT");
+    return flag && *flag;
+}
+
+extern "C" bool resa_has_textures()
+{
+    const char *rules = getenv("RESA_TEXTURES");
+    return rules && *rules;
+}
+
+extern "C" void resa_inspect(unsigned hash, const char *name, int w, int h, int format, int refs)
+{
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&lock);
+    static unsigned count;
+    if (count < 50000) {
+        std::string path = std::string(resa_carpeta_datos()) + "/logs/textures.tsv";
+        FILE *out = fopen(path.c_str(), count ? "a" : "w");
+        if (out) {
+            if (!count) fprintf(out, "txd_hash\ttexture\twidth\theight\tformat\trefs\n");
+            std::string safe(name, strnlen(name,32));
+            for (size_t i=0; i<safe.size(); ++i)
+                if ((unsigned char)safe[i]<32) safe[i]='_';
+            fprintf(out,"%u\t%s\t%d\t%d\t%d\t%d\n",hash,safe.c_str(),w,h,format,refs);
+            fclose(out);
+            ++count;
+        }
+    }
+    pthread_mutex_unlock(&lock);
 }
