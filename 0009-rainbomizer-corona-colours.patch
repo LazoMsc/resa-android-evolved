@@ -1,0 +1,38 @@
+--- a/src/Game/Renderer/Coronas.cpp
++++ b/src/Game/Renderer/Coronas.cpp
+@@ -771,6 +771,25 @@
+     }
+ }
+ 
++static void RainbomizerRandomizeCoronaRGB(u_native id, UInt8 &red, UInt8 &green, UInt8 &blue)
++{
++    unsigned int state = (unsigned int)id ^ 0x52424D5u;
++    if (!state)
++        state = 1;
++    state ^= state << 13;
++    state ^= state >> 17;
++    state ^= state << 5;
++    red = (UInt8)(state & 0xFF);
++    state ^= state << 13;
++    state ^= state >> 17;
++    state ^= state << 5;
++    green = (UInt8)(state & 0xFF);
++    state ^= state << 13;
++    state ^= state >> 17;
++    state ^= state << 5;
++    blue = (UInt8)(state & 0xFF);
++}
++
+ void CCoronas::RegisterCorona(u_native ID, CEntity *pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity,
+                               const CVector &Coors, float Size, float Range, UInt8 CoronaType, UInt8 FlareType,
+                               UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade,
+@@ -811,6 +830,9 @@
+         if (Dist < CORONA_NEON_FADE_FAR_DIST)
+             Intensity = (Dist - CORONA_NEON_FADE_NEAR_DIST) / 15.0f * Intensity;
+     }
++
++    // Rainbomizer Android: one stable randomized colour per corona ID.
++    RainbomizerRandomizeCoronaRGB(ID, R, G, B);
+ 
+     Index = 0;
+     while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)

@@ -1,0 +1,78 @@
+--- a/src/Game/Core/TimeCycle.cpp
++++ b/src/Game/Core/TimeCycle.cpp
+@@ -932,7 +932,74 @@
+     return Temp.m_fFarClip;
+ }
+ 
++// Rainbomizer Android: keep one palette per in-game hour/weather pair.  The
++// original PC plugin replaces the timecycle parser through fixed executable
++// addresses; this port operates on the engine's already-interpolated colour set.
++static unsigned int RainbomizerTimeCycleNext(unsigned int &state)
++{
++    state ^= state << 13;
++    state ^= state >> 17;
++    state ^= state << 5;
++    return state;
++}
++
++static unsigned int RainbomizerTimeCycleRange(unsigned int &state, unsigned int maxValue)
++{
++    return maxValue ? RainbomizerTimeCycleNext(state) % (maxValue + 1) : 0;
++}
++
++static void RainbomizerRandomizeCurrentTimeCycle(CColourSet &colours)
++{
++    // Keep the feature isolated and easy to disable until an Android config
++    // parser is wired into the public ReSA build.
++    static const bool enabled = true;
++    if (!enabled)
++        return;
++
++    unsigned int seed = 0x52424D5u;
++    seed ^= (unsigned int)(CClock::GetGameClockHours() & 23) * 0x9E3779B9u;
++    seed ^= (unsigned int)(CWeather::OldWeatherType & 0xFF) << 8;
++    seed ^= (unsigned int)(CWeather::NewWeatherType & 0xFF) << 16;
++    if (!seed)
++        seed = 1;
++
++    colours.m_fAmbientRed = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
++    colours.m_fAmbientGreen = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
++    colours.m_fAmbientBlue = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
++    colours.m_fAmbientRed_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
++    colours.m_fAmbientGreen_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
++    colours.m_fAmbientBlue_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
++
++    colours.m_nSkyTopRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyTopGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyTopBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyBottomRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyBottomGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyBottomBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoreRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoreGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoreBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoronaRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoronaGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSunCoronaBlue = RainbomizerTimeCycleRange(seed, 255);
++
++    colours.m_nLowCloudsRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nLowCloudsGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nLowCloudsBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nFluffyCloudsBottomRed = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nFluffyCloudsBottomGreen = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nFluffyCloudsBottomBlue = RainbomizerTimeCycleRange(seed, 255);
++
++    colours.m_fFarClip = (float)(100 + RainbomizerTimeCycleRange(seed, 1400));
++    colours.m_fFogStart = (float)(-22 + RainbomizerTimeCycleRange(seed, 122));
++    colours.m_fWaterRed = (float)RainbomizerTimeCycleRange(seed, 255);
++    colours.m_fWaterGreen = (float)RainbomizerTimeCycleRange(seed, 255);
++    colours.m_fWaterBlue = (float)RainbomizerTimeCycleRange(seed, 255);
++    colours.m_fWaterAlpha = (float)(30 + RainbomizerTimeCycleRange(seed, 225));
++}
++
+ void CTimeCycle::Update()
+ {
+     CalcColoursForPoint(TheCamera.GetPosition(), &m_CurrentColours);
+-}
++    RainbomizerRandomizeCurrentTimeCycle(m_CurrentColours);
++}

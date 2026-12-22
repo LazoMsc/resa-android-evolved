@@ -1,0 +1,188 @@
+diff --git a/src/Game/Control/carctrl.cpp b/src/Game/Control/carctrl.cpp
+index cf629bf..d96e3fa 100644
+--- a/src/Game/Control/carctrl.cpp
++++ b/src/Game/Control/carctrl.cpp
+@@ -7,6 +7,9 @@
+ // (#1328); with these ahead of it GetAIHeliToAttackPlayer keeps its bytes. Android's include list is sorted by path, so
+ // its order isn't evidence
+ #include <math.h>
++#include <vector>
++#include "rainbomizer_vehicle_selector.hpp"
++#include "rainbomizer_android_config.hpp"
+ #include "../Core/Debug.h"
+ #include "../Maths/Vector2D.h"
+ #include "../Maths/matrix.h"
+@@ -1690,6 +1693,65 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY,
+     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
+ }
+ 
++// Rainbomizer Android: choose only from vehicle models that the game has
++// already streamed. The engine remains responsible for constructing the
++// vehicle and applying its normal population/mission rules.
++static int32 RainbomizerChooseLoadedTrafficVehicle()
++{
++    using namespace rainbomizer;
++
++    auto& cfg = RainbomizerAndroid::GetTrafficConfig();
++    if (!cfg.enabled)
++        return -1;
++
++    VehicleSelectionConfig selection;
++    selection.allow_police = true;
++    selection.allow_mission_only = true;
++
++    selection.enabled_categories = 0;
++    if (cfg.cars)     selection.enabled_categories |= CategoryBit(VehicleCategory::Car);
++    if (cfg.bikes)    selection.enabled_categories |= CategoryBit(VehicleCategory::Bike);
++    if (cfg.boats)    selection.enabled_categories |= CategoryBit(VehicleCategory::Boat);
++    if (cfg.aircraft) selection.enabled_categories |= CategoryBit(VehicleCategory::Aircraft);
++    if (cfg.trains)   selection.enabled_categories |= CategoryBit(VehicleCategory::Train);
++    if (cfg.trailers) selection.enabled_categories |= CategoryBit(VehicleCategory::Trailer);
++
++    if (cfg.forcedVehicleId >= 400 && cfg.forcedVehicleId <= 611)
++        selection.forced_model = cfg.forcedVehicleId;
++
++    std::vector<VehicleCandidate> candidates;
++    candidates.reserve(212);
++
++    for (int32 model = 400; model <= 611; ++model)
++    {
++        if (!CStreaming::HasModelLoaded(model))
++            continue;
++
++        VehicleCategory category;
++        if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model))
++            category = VehicleCategory::Aircraft;
++        else if (CModelInfo::IsBoatModel(model))
++            category = VehicleCategory::Boat;
++        else if (CModelInfo::IsTrainModel(model))
++            category = VehicleCategory::Train;
++        else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
++            category = VehicleCategory::Bike;
++        else if (CModelInfo::IsTrailerModel(model))
++            category = VehicleCategory::Trailer;
++        else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
++                 CModelInfo::IsMonsterTruckModel(model))
++            category = VehicleCategory::Car;
++        else
++            continue;
++
++        candidates.push_back({model, category, true, false, false});
++    }
++
++    static VehicleSelector selector(0x52424D32u);
++    const auto selected = selector.Select(candidates, selection);
++    return selected.has_value() ? *selected : -1;
++}
++
+ int32 CCarCtrl::ChooseModel(int32 *CarRating)
+ {
+     Int32 MI, Tries;
+@@ -1795,6 +1857,11 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
+             return CTheScripts::ForceRandomCarModel;
+         }
+ 
++        const int32 RainbomizerModel = RainbomizerChooseLoadedTrafficVehicle();
++        if (RainbomizerModel >= 0)
++            return RainbomizerModel;
++
++        // Keep the engine's original selection as a safe fallback.
+         return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
+     }
+ 
+diff --git a/src/Game/Control/rainbomizer_android_config.hpp b/src/Game/Control/rainbomizer_android_config.hpp
+new file mode 100644
+index 0000000..12fcd77
+--- /dev/null
++++ b/src/Game/Control/rainbomizer_android_config.hpp
+@@ -0,0 +1,22 @@
++#pragma once
++
++// Initial Android traffic-randomizer defaults.
++// These are compile-time defaults for the first integration pass; TOML/UI
++// configuration and per-randomizer enable switches are a later integration task.
++namespace RainbomizerAndroid {
++struct TrafficConfig {
++    bool enabled = true;
++    bool cars = true;
++    bool bikes = true;
++    bool boats = true;
++    bool aircraft = true;
++    bool trains = true;
++    bool trailers = true;
++    int forcedVehicleId = -1;
++};
++
++inline TrafficConfig& GetTrafficConfig() {
++    static TrafficConfig config;
++    return config;
++}
++} // namespace RainbomizerAndroid
+diff --git a/src/Game/Control/rainbomizer_vehicle_selector.hpp b/src/Game/Control/rainbomizer_vehicle_selector.hpp
+new file mode 100644
+index 0000000..bdef7d8
+--- /dev/null
++++ b/src/Game/Control/rainbomizer_vehicle_selector.hpp
+@@ -0,0 +1,62 @@
++#pragma once
++
++#include <cstdint>
++#include <optional>
++#include <random>
++#include <vector>
++
++namespace rainbomizer {
++
++enum class VehicleCategory : std::uint32_t {
++    Car      = 1u << 0,
++    Bike     = 1u << 1,
++    Boat     = 1u << 2,
++    Aircraft = 1u << 3,
++    Train    = 1u << 4,
++    Trailer  = 1u << 5
++};
++
++constexpr std::uint32_t CategoryBit(VehicleCategory c) {
++    return static_cast<std::uint32_t>(c);
++}
++
++struct VehicleCandidate {
++    int model_id = -1;
++    VehicleCategory category = VehicleCategory::Car;
++    bool loaded = false;
++    bool police = false;
++    bool mission_only = false;
++};
++
++struct VehicleSelectionConfig {
++    std::uint32_t enabled_categories =
++        CategoryBit(VehicleCategory::Car) |
++        CategoryBit(VehicleCategory::Bike) |
++        CategoryBit(VehicleCategory::Boat) |
++        CategoryBit(VehicleCategory::Aircraft) |
++        CategoryBit(VehicleCategory::Train) |
++        CategoryBit(VehicleCategory::Trailer);
++
++    bool allow_police = true;
++    bool allow_mission_only = false;
++    std::optional<int> forced_model;
++};
++
++// Pure selection layer. The game adapter must provide only models that are
++// valid for the current spawn context and must retain the engine's streaming,
++// mission and vehicle-creation checks.
++class VehicleSelector {
++public:
++    explicit VehicleSelector(std::uint32_t seed = std::random_device{}());
++
++    std::optional<int> Select(
++        const std::vector<VehicleCandidate>& candidates,
++        const VehicleSelectionConfig& config);
++
++    void Reseed(std::uint32_t seed);
++
++private:
++    std::mt19937 rng_;
++};
++
++} // namespace rainbomizer

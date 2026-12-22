@@ -1,0 +1,63 @@
+--- a/src/Game/FrontEnd/hud_colour.h
++++ b/src/Game/FrontEnd/hud_colour.h
+@@ -33,6 +33,7 @@
+     ~CHudColours()
+     {
+     }
++    void RandomizePalette(uint32 seed);
+     CRGBA GetRGBA(uint8 colour_id);
+     CRGBA GetRGB(uint8 colour_id, uint8 alpha);
+     UInt32 GetIntColour(uint8 colour_id);
+--- a/src/Game/FrontEnd/hud_colour.cpp
++++ b/src/Game/FrontEnd/hud_colour.cpp
+@@ -37,6 +37,30 @@
+     SetRGBAValue(HUD_COLOUR_ENTRYEXIT_YELLOW, 255, 255, 0, 255);
+ }
+ 
++void CHudColours::RandomizePalette(uint32 seed)
++{
++    if (!seed)
++        seed = 0x52424D5u;
++    for (uint8 colourId = 0; colourId < HUD_COLOUR_MAX_COLOURS; ++colourId)
++    {
++        if (colourId == HUD_COLOUR_WHITE || colourId == HUD_COLOUR_BLACK)
++            continue;
++        seed ^= seed << 13;
++        seed ^= seed >> 17;
++        seed ^= seed << 5;
++        uint8 red = (uint8)(seed & 0xFF);
++        seed ^= seed << 13;
++        seed ^= seed >> 17;
++        seed ^= seed << 5;
++        uint8 green = (uint8)(seed & 0xFF);
++        seed ^= seed << 13;
++        seed ^= seed >> 17;
++        seed ^= seed << 5;
++        uint8 blue = (uint8)(seed & 0xFF);
++        SetRGBAValue(colourId, red, green, blue, 255);
++    }
++}
++
+ CRGBA CHudColours::GetRGBA(uint8 colour_id)
+ {
+     return CRGBA(value[colour_id].red, value[colour_id].green, value[colour_id].blue, value[colour_id].alpha);
+--- a/src/Game/Core/Game.cpp
++++ b/src/Game/Core/Game.cpp
+@@ -68,6 +68,7 @@
+ #include "../Event/Events.h"
+ #include "../FrontEnd/Radar.h"
+ #include "../FrontEnd/hud.h"
++#include "../FrontEnd/hud_colour.h"
+ #include "../FrontEnd/menusystem.h"
+ #include "../Interiors/InteriorManager.h"
+ #include "../Objects/BreakObject.h"
+@@ -224,6 +225,9 @@
+ 
+     Init2(pDatFile);
+ 
++    // Randomize the shared HUD palette after the game systems are initialized.
++    HudColour.RandomizePalette(CTimer::GetCurrentTimeInMilleseconds());
++
+     InitUnknownRenderingSubsystem();
+ 
+     LoadingScreen("Loading the Game", "Start script", NULL);

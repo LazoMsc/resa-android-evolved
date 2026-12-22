@@ -1,0 +1,40 @@
+--- a/src/Game/ModelInfo/VehicleModelInfo.cpp
++++ b/src/Game/ModelInfo/VehicleModelInfo.cpp
+@@ -1742,28 +1742,15 @@
+         return;
+     }
+ 
+-    m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
+-    col1 = m_possibleColours[0][m_lastColUsed];
+-    col2 = m_possibleColours[1][m_lastColUsed];
+-    col3 = m_possibleColours[2][m_lastColUsed];
+-    col4 = m_possibleColours[3][m_lastColUsed];
+-
+-    if (m_numPossibleColours > 1)
+-    {
+-        CVehicle *pPlayerVehicle = FindPlayerVehicle();
+-        if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
+-        {
+-            if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&
+-                pPlayerVehicle->m_colour3 == col3 && pPlayerVehicle->m_colour4 == col4)
+-            {
+-                m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
+-                col1 = m_possibleColours[0][m_lastColUsed];
+-                col2 = m_possibleColours[1][m_lastColUsed];
+-                col3 = m_possibleColours[2][m_lastColUsed];
+-                col4 = m_possibleColours[3][m_lastColUsed];
+-            }
+-        }
+-    }
++    // Rainbomizer Android: choose each paint channel independently, matching
++    // the original mod's RandomizeVehicleColour (0..126).  Keep the stock
++    // black/pink cheat handling above intact.
++    col1 = CGeneral::GetRandomNumberInRange(0, 127);
++    col2 = CGeneral::GetRandomNumberInRange(0, 127);
++    col3 = CGeneral::GetRandomNumberInRange(0, 127);
++    col4 = CGeneral::GetRandomNumberInRange(0, 127);
++
++
+ }
+ 
+ int32 CVehicleModelInfo::GetNumRemaps()
