@@ -58,7 +58,7 @@ def fetch_sources() -> tuple[Path, Path, Path]:
     sa = upstream / "sa_modern"
     sdl = upstream / "SDL2"
     openal = upstream / "openal-soft"
-    clone_repo("https://github.com/Almamu/sa_modern.git", sa, commit="c529eb8")
+    clone_repo("https://github.com/Almamu/sa_modern.git", sa, commit="c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2")
     clone_repo("https://github.com/libsdl-org/SDL.git", sdl, branch="SDL2")
     clone_repo("https://github.com/kcat/openal-soft.git", openal, branch="1.24.3")
     return sa, sdl, openal
