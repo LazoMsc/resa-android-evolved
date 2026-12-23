@@ -45,6 +45,8 @@ jobs:
 
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'plataform-tools'
 
       - name: Install pinned Android packages
         run: |
