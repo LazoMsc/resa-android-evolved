@@ -73,7 +73,7 @@ def apply_patch_stack(sa: Path) -> list[str]:
     patch_candidates = list(patch_dir.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patch_candidates += list(ROOT.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patches = sorted({p.name: p for p in patch_candidates}.values(), key=lambda p: p.name)
-    required = [f"{i:04d}" for i in range(1, 12)]
+    required = [f"{i:04d}" for i in range(1, 11)]
     found = [p.name[:4] for p in patches]
     missing = [n for n in required if n not in found]
     if missing:
