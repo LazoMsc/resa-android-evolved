@@ -2,7 +2,7 @@ diff --git a/src/Game/Control/carctrl.cpp b/src/Game/Control/carctrl.cpp
 index cf629bf..d96e3fa 100644
 --- a/src/Game/Control/carctrl.cpp
 +++ b/src/Game/Control/carctrl.cpp
-@@ -9,6 +9,10 @@
+@@ -9,7 +9,8 @@
  #include <math.h>
  #include <vector>
  #include <cstdlib>
@@ -11,7 +11,7 @@ index cf629bf..d96e3fa 100644
  #include "../Core/Debug.h"
  #include "../Maths/Vector2D.h"
  #include "../Maths/matrix.h"
-@@ -1791,8 +1795,29 @@
+@@ -1791,13 +1795,35 @@
          *CarRating = CARRATING_NORMAL;
  
          if (CTheScripts::ForceRandomCarModel != -1)
