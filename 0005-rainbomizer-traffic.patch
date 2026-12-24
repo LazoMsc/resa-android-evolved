@@ -80,7 +80,7 @@ index 0000000..12fcd77
 +    Config() : randomPeds(true), randomPedBehavior(true), vehicleColors(true),
 +        missionVehicles(true), missionsRandom(true), missionItems(true),
 +        textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
-+        fireColors(true), explosionColors(true), timecycleColors(true) {}
++        fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true) {}
 +};
 +
 +inline std::string Trim(const std::string& value) {
