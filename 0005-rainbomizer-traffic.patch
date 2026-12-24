@@ -2,11 +2,14 @@ diff --git a/src/Game/Control/carctrl.cpp b/src/Game/Control/carctrl.cpp
 index cf629bf..d96e3fa 100644
 --- a/src/Game/Control/carctrl.cpp
 +++ b/src/Game/Control/carctrl.cpp
-@@ -55,1 +55,4 @@
- #include "../ModelInfo/ModelInfo.h"
+@@ -9,4 +9,7 @@
+ #include <math.h>
 +#include <vector>
 +#include <cstdlib>
 +#include "rainbomizer_android_config.hpp"
+ #include "../Core/Debug.h"
+ #include "../Maths/Vector2D.h"
+ #include "../Maths/matrix.h"
 @@ -1791,13 +1794,35 @@
          *CarRating = CARRATING_NORMAL;
  
