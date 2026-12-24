@@ -2091,3 +2091,103 @@ void CVehicleModelInfo::SetupLightFlags(CVehicle *pVehicle)
     ms_lightsOn[REAR_RIGHT_LIGHT] = pVehicle->m_bLightOnRR;
     ms_lightsOn[REAR_LEFT_LIGHT] = pVehicle->m_bLightOnRL;
 }
+
+
+#ifdef __ANDROID__
+#include <stdio.h>
+// reSA (limit adjuster): los vehiculos de los mods con ids fuera de 400-611. Las tablas del juego por vehiculo (el
+// sonido, gVehicleAudioSettings) van de 400 en adelante: uno nuevo usa la de su coche padre, el del juego que comparte
+// su handling o, si su handling es nuevo, uno de su tipo
+static int16 gResaPadre[NUM_MODEL_INFOS];
+
+static int32 PadrePorTipo(int32 tipo)
+{
+    switch (tipo)
+    {
+    case VEHICLE_TYPE_MONSTERTRUCK: return MODEL_MONSTER;
+    case VEHICLE_TYPE_QUADBIKE: return MODEL_QUAD;
+    case VEHICLE_TYPE_HELI: return MODEL_MAVERICK;
+    case VEHICLE_TYPE_PLANE: return MODEL_DODO;
+    case VEHICLE_TYPE_BOAT: return MODEL_DINGHY;
+    case VEHICLE_TYPE_TRAIN: return MODEL_FREIGHT;
+    case VEHICLE_TYPE_FAKE_PLANE: return MODEL_RCBARON;
+    case VEHICLE_TYPE_BIKE: return MODEL_PCJ600;
+    case VEHICLE_TYPE_BMX: return MODEL_BMX;
+    case VEHICLE_TYPE_TRAILER: return MODEL_ARTICT1;
+    default: return MODEL_ADMIRAL;
+    }
+}
+
+int32 ResaVehiculoBase(int32 modelo)
+{
+    if (modelo >= MODEL_LANDSTAL && modelo <= MODEL_UTILTR1)
+        return modelo;
+    if (modelo >= 0 && modelo < NUM_MODEL_INFOS && gResaPadre[modelo])
+        return gResaPadre[modelo];
+    return MODEL_ADMIRAL;
+}
+
+// el handling que vale para un tipo de vehiculo: las motos, quads y bicis leen su tabla de motos, los aviones y
+// helicopteros la de aviones, los barcos la de barcos
+static bool HandlingValido(int32 handling, int32 tipo)
+{
+    if (handling < 0 || handling >= gResaNumHandling)
+        return false;
+    switch (tipo)
+    {
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+    case VEHICLE_TYPE_QUADBIKE:
+        return handling >= VT_BIKE && handling <= VT_FREEWAY;
+    case VEHICLE_TYPE_HELI:
+    case VEHICLE_TYPE_PLANE:
+        return handling >= VT_SEAPLANE && handling <= VT_RCRAIDER;
+    case VEHICLE_TYPE_BOAT:
+        return handling >= VT_PREDATOR && handling <= VT_SEAPLANE;
+    default:
+        return true;
+    }
+}
+
+void ResaVehiculoNuevo(int32 modelo, CVehicleModelInfo *pModel, const char *handling)
+{
+    int32 id = ResaHandlingId(handling, false);
+    int32 tipo = pModel->GetVehicleClass();
+    bool delJuego = modelo >= MODEL_LANDSTAL && modelo <= MODEL_UTILTR1;
+    int32 padre = 0;
+    if (!delJuego)
+    {
+        // el del juego que tiene el mismo handling y es del mismo tipo; si no, uno de su tipo
+        for (int32 m = MODEL_LANDSTAL; m <= MODEL_UTILTR1 && id >= 0 && !padre; m++)
+        {
+            CBaseModelInfo *pInfo = CModelInfo::GetModelInfo(m);
+            if (pInfo && pInfo->GetModelType() == MI_TYPE_VEHICLE &&
+                ((CVehicleModelInfo *)pInfo)->GetHandlingId() == id &&
+                ((CVehicleModelInfo *)pInfo)->GetVehicleClass() == tipo)
+                padre = m;
+        }
+        if (!padre)
+            padre = PadrePorTipo(tipo);
+        if (modelo >= 0 && modelo < NUM_MODEL_INFOS)
+            gResaPadre[modelo] = (int16)padre;
+    }
+    if (!HandlingValido(id, tipo))
+    {
+        int32 base = delJuego ? PadrePorTipo(tipo) : padre;
+        CBaseModelInfo *pInfo = CModelInfo::GetModelInfo(base);
+        int32 otro = pInfo && pInfo->GetModelType() == MI_TYPE_VEHICLE ? ((CVehicleModelInfo *)pInfo)->GetHandlingId() : -1;
+        if (!HandlingValido(otro, tipo))
+            otro = tipo == VEHICLE_TYPE_BMX ? VT_BMX
+                   : (tipo == VEHICLE_TYPE_BIKE || tipo == VEHICLE_TYPE_QUADBIKE) ? VT_BIKE
+                   : (tipo == VEHICLE_TYPE_HELI || tipo == VEHICLE_TYPE_PLANE) ? VT_SEAPLANE
+                   : tipo == VEHICLE_TYPE_BOAT ? VT_PREDATOR : VT_LANDSTAL;
+        fprintf(stderr, "limites: el vehiculo %d trae el handling %s, que %s: usa el del %d\n", modelo, handling, id < 0 ? "no esta en handling.cfg" : "no vale para su tipo",
+                base);
+        id = otro;
+    }
+    if (!delJuego)
+        fprintf(stderr, "limites: vehiculo nuevo %d (handling %s), tipo %d, coche padre %d\n", modelo, handling, tipo,
+                padre);
+    pModel->SetHandlingId(id);
+}
+#endif
