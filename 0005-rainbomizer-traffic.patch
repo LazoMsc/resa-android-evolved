@@ -7,7 +7,7 @@ index cf629bf..d96e3fa 100644
 +#include <vector>
 +#include <cstdlib>
 +#include "rainbomizer_android_config.hpp"
-@@ -1791,13 +1795,35 @@
+@@ -1791,13 +1794,35 @@
          *CarRating = CARRATING_NORMAL;
  
          if (CTheScripts::ForceRandomCarModel != -1)
