@@ -109,9 +109,11 @@ index 0000000..12fcd77
 +}
 +
 +inline void LoadConfig(Config& cfg) {
-+    // The Android launcher starts the native game with its selected game
-+    // directory as the working directory. Keep the INI beside the game data.
-+    std::ifstream file("rainbomizer.ini");
++    // GTASA_USER_DIR is <selected game data>/Usuario on Android. Resolve the
++    // INI beside the game data, not relative to the process working directory.
++    const char* userDir = std::getenv("GTASA_USER_DIR");
++    std::string path = userDir ? std::string(userDir) + "/../rainbomizer.ini" : "rainbomizer.ini";
++    std::ifstream file(path.c_str());
 +    if (!file.is_open()) return; // Missing config: retain safe defaults.
 +    std::string line, section;
 +    while (std::getline(file, line)) {
