@@ -1,7 +1,6 @@
 --- a/src/Game/Core/TimeCycle.cpp
 +++ b/src/Game/Core/TimeCycle.cpp
-@@ -1,1 +1,2 @@
- #include "TimeCycle.h"
+@@ -0,0 +1 @@
 +#include "../Control/rainbomizer_android_config.hpp"
 @@ -932,7 +933,64 @@
      return Temp.m_fFarClip;
