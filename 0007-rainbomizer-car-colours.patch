@@ -1,15 +1,22 @@
 --- a/src/Game/ModelInfo/VehicleModelInfo.cpp
 +++ b/src/Game/ModelInfo/VehicleModelInfo.cpp
-@@ -1,4 +1,5 @@
- #include <new>
- #include "VehicleModelInfo.h"
- #include "ModelInfo.h"
- #include "../Animation/AnimManager.h"
+@@ -18,6 +18,7 @@
+ #include "../Vehicles/Vehicle.h"
+ #include "../Vehicles/handlingMgr.h"
 +#include "../Control/rainbomizer_android_config.hpp"
-@@ -1742,28 +1743,23 @@
-         return;
-     }
- 
+ #include <rpmatfx.h>
+ #include <ctype.h>
+ #include <math.h>
+@@ -1725,43 +1725,30 @@
+ void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
+ {
+-    if (m_numPossibleColours == 0 || CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT))
++    const bool randomize = RainbomizerAndroid::GetConfig().vehicleColors;
++    if (CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT) || (m_numPossibleColours == 0 && !randomize))
+     {
+         col1 = 0;
+         col2 = 0;
+@@ -1745,23 +1745,17 @@
 -    m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
 -    col1 = m_possibleColours[0][m_lastColUsed];
 -    col2 = m_possibleColours[1][m_lastColUsed];
@@ -17,7 +24,8 @@
 -    col4 = m_possibleColours[3][m_lastColUsed];
 -
 -    if (m_numPossibleColours > 1)
--    {
++    if (randomize)
+     {
 -        CVehicle *pPlayerVehicle = FindPlayerVehicle();
 -        if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
 -        {
@@ -31,24 +39,18 @@
 -                col4 = m_possibleColours[3][m_lastColUsed];
 -            }
 -        }
--    }
-+    if (!RainbomizerAndroid::GetConfig().vehicleColors) {
-+        m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
-+        col1 = m_possibleColours[0][m_lastColUsed];
-+        col2 = m_possibleColours[1][m_lastColUsed];
-+        col3 = m_possibleColours[2][m_lastColUsed];
-+        col4 = m_possibleColours[3][m_lastColUsed];
++        // Keep the full four-channel palette randomization even for emergency
++        // and service vehicles whose IDE defines no ordinary colour variants.
++        col1 = CGeneral::GetRandomNumberInRange(0, 127);
++        col2 = CGeneral::GetRandomNumberInRange(0, 127);
++        col3 = CGeneral::GetRandomNumberInRange(0, 127);
++        col4 = CGeneral::GetRandomNumberInRange(0, 127);
 +        return;
-+    }
-+    // Rainbomizer Android: choose each paint channel independently, matching
-+    // the original mod's RandomizeVehicleColour (0..126).  Keep the stock
-+    // black/pink cheat handling above intact.
-+    col1 = CGeneral::GetRandomNumberInRange(0, 127);
-+    col2 = CGeneral::GetRandomNumberInRange(0, 127);
-+    col3 = CGeneral::GetRandomNumberInRange(0, 127);
-+    col4 = CGeneral::GetRandomNumberInRange(0, 127);
+     }
 +
-+
++    m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
++    col1 = m_possibleColours[0][m_lastColUsed];
++    col2 = m_possibleColours[1][m_lastColUsed];
++    col3 = m_possibleColours[2][m_lastColUsed];
++    col4 = m_possibleColours[3][m_lastColUsed];
  }
- 
- int32 CVehicleModelInfo::GetNumRemaps()
