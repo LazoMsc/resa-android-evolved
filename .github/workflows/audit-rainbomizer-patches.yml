@@ -1,19 +1,20 @@
-name: Audit Rainbomizer patches
+name: Audit Rainbomizer source integration
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - '*.patch'
       - 'patches/sa_modern/**'
+      - 'overlays/sa_modern/**'
+      - 'scripts/install_rainbomizer_overlay.py'
       - '.github/workflows/audit-rainbomizer-patches.yml'
 
 permissions:
   contents: read
 
 jobs:
-  audit-patch-stack:
+  audit-source-integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,20 +27,19 @@ jobs:
           git -C upstream/sa_modern fetch --depth 1 origin c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2
           git -C upstream/sa_modern checkout --detach FETCH_HEAD
 
-      - name: Validate and apply every patch in order
+      - name: Validate and apply Android-port patches
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t patches < <(find patches/sa_modern . -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.patch' -print | sort -u)
-          printf 'Found %s patches\n' "${#patches[@]}"
-          expected=10
-          if [ "${#patches[@]}" -ne "$expected" ]; then
-            echo "Expected $expected patches, found ${#patches[@]}"
+          mapfile -t patches < <(find patches/sa_modern -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.patch' -print | sort)
+          printf 'Found %s Android-port patches\n' "${#patches[@]}"
+          if [ "${#patches[@]}" -ne 4 ]; then
+            echo "Expected exactly four Android-port patches"
             printf '%s\n' "${patches[@]}"
             exit 1
           fi
-          for i in $(seq -w 1 10); do
-            prefix=$(printf '%04d' "$((10#$i))")
+          for i in 1 2 3 4; do
+            prefix=$(printf '%04d' "$i")
             matches=()
             for p in "${patches[@]}"; do
               [[ "$(basename "$p")" == "$prefix-"* ]] && matches+=("$p")
@@ -48,10 +48,19 @@ jobs:
               echo "Expected exactly one patch with prefix $prefix"
               exit 1
             fi
-            echo "::group::Checking ${matches[0]}"
             git -C upstream/sa_modern apply --check "$GITHUB_WORKSPACE/${matches[0]}"
             git -C upstream/sa_modern apply "$GITHUB_WORKSPACE/${matches[0]}"
             echo "PASS: ${matches[0]}"
-            echo "::endgroup::"
           done
-          echo "All ten patches apply cleanly to the pinned upstream commit."
+
+      - name: Install and verify complete Rainbomizer source overlay
+        run: python3 scripts/install_rainbomizer_overlay.py upstream/sa_modern
+
+      - name: Verify overlay integration points
+        run: |
+          set -euo pipefail
+          grep -q 'GetConfig().vehicleColors' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
+          grep -q 'GetConfig().randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'GetConfig().enabled' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'GetConfig().timecycleColors' upstream/sa_modern/src/Game/Core/TimeCycle.cpp
+          echo "Rainbomizer overlay integration points verified."
