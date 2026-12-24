@@ -1,0 +1,43 @@
+; Rainbomizer Android — configuration example
+; Copy this file to rainbomizer.ini in the GTA San Andreas game-data folder.
+; Changes are read only when the game starts; restart the game after editing.
+
+[General]
+RandomTraffic = true
+RandomPeds = true
+RandomPedBehavior = true
+
+[Traffic]
+Cars = true
+Bikes = true
+Boats = true
+Aircraft = true
+Trains = true
+Trailers = true
+
+[Vehicles]
+VehicleColors = true
+MissionVehicles = true
+
+[Missions]
+MissionsRandom = true
+MissionItems = true
+
+[Interface]
+TextsAndAudio = true
+MapIcons = true
+HUDColors = true
+InventoryIcons = true
+
+[Effects]
+FireColors = true
+ExplosionColors = true
+CoronaColors = true
+
+[World]
+TimecycleColors = true
+
+; IMPORTANT:
+; Currently wired in code: RandomTraffic, RandomPeds (civilian appearance),
+; VehicleColors, HUDColors, CoronaColors, TimecycleColors.
+; Other switches are reserved for modules not yet ported and have no effect yet.
