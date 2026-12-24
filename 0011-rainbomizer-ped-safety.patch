@@ -1,7 +1,7 @@
 diff --git a/src/Game/Peds/Ped.cpp b/src/Game/Peds/Ped.cpp
 --- a/src/Game/Peds/Ped.cpp
 +++ b/src/Game/Peds/Ped.cpp
-@@ -0,0 +1 @@
+@@ -1,0 +1,1 @@
 +#include "../Animation/CutsceneMgr.h"
 @@ -546,3 +547,5 @@
  void CPed::SetModelIndex(uint32 index)
