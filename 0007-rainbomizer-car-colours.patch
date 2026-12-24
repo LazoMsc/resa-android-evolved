@@ -1,7 +1,10 @@
 --- a/src/Game/ModelInfo/VehicleModelInfo.cpp
 +++ b/src/Game/ModelInfo/VehicleModelInfo.cpp
-@@ -5,1 +5,2 @@
- #include "../Control/cheat.h"
+@@ -1,4 +1,5 @@
+ #include <new>
+ #include "VehicleModelInfo.h"
+ #include "ModelInfo.h"
+ #include "../Animation/AnimManager.h"
 +#include "../Control/rainbomizer_android_config.hpp"
 @@ -1742,28 +1743,23 @@
          return;
