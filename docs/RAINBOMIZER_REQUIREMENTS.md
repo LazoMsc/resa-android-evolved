@@ -113,7 +113,7 @@ O comportamento de avião ou barco no tráfego não deve ser simulado apenas mud
 
 ## Critérios de aceitação antes de uma nova build
 
-- Auditoria estática e aplicação limpa de todos os patches na revisão upstream fixada.
+- Auditoria estática dos quatro patches Android e verificação da instalação integral do overlay na revisão upstream fixada.
 - Testes de parser INI: ausente, incompleto, inválido, opções true/false e comentários.
 - Testes de seleção e fallback para modelos carregados/não carregados.
 - Testes separados para tráfego terrestre, barcos, aeronaves e veículos especiais.
@@ -161,7 +161,7 @@ O Rainbomizer original também possui opções próprias por randomizador (por e
 - O parser aceita seções INI, comentários `;`/`#`, espaços e valores booleanos `true/false`, `1/0`, `yes/no`, `on/off` (sem diferenciar maiúsculas/minúsculas).
 - A configuração é carregada uma vez por processo. No Android, o caminho é resolvido a partir de `GTASA_USER_DIR` (que aponta para `<pasta do jogo>/Usuario`) e lido de `<pasta do jogo>/rainbomizer.ini`. Se não existir, permanecem os defaults.
 - Os módulos já conectados consultam `GetTrafficConfig()` ou `GetConfig()`; as opções reservadas ainda precisam de implementação antes de serem consideradas funcionais.
-- **Ainda não há validação de compilação nem teste no aparelho desta alteração.** Nenhuma build foi solicitada ou deve ser gerada nesta fase.
+- **A auditoria da integração direta passou.** A compilação ARM64 foi iniciada para validar os arquivos-fonte; ainda não há confirmação de funcionamento no aparelho.
 
 ## Integração de configuração — atualização
 
@@ -171,7 +171,7 @@ A fundação do INI foi conectada aos randomizadores já presentes nos arquivos-
 - `VehicleColors`: controla a pintura aleatória; desativado, retorna ao seletor de cores original.
 - `HUDColors`: controla a randomização da paleta compartilhada do HUD.
 - `CoronaColors`: opção independente para cores de coronas/luzes.
-- `RandomPeds`: controla a troca de aparência de pedestres civis atualmente coberta pelo patch.
+- `RandomPeds`: controla a troca de aparência de pedestres civis atualmente coberta pelo overlay.
 
 A configuração de NPCs especiais, comportamento aleatório de pedestres, fogo/explosões, ícones, áudio, missões e itens ainda é apenas declarada no INI e não está ligada a implementações correspondentes. Não anunciar essas opções como funcionais antes da portagem.
 
