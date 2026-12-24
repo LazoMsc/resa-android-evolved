@@ -1,10 +1,9 @@
 --- a/src/Game/Core/TimeCycle.cpp
 +++ b/src/Game/Core/TimeCycle.cpp
-@@ -0,0 +1 @@
-+#include "../Control/rainbomizer_android_config.hpp"
-@@ -932,7 +933,64 @@
+@@ -932,7 +932,65 @@
      return Temp.m_fFarClip;
  }
++#include "../Control/rainbomizer_android_config.hpp"
  
 +// Rainbomizer Android: keep one palette per in-game hour/weather pair.  The
 +// original PC plugin replaces the timecycle parser through fixed executable
