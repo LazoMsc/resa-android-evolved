@@ -61,6 +61,6 @@ jobs:
           set -euo pipefail
           grep -q 'GetConfig().vehicleColors' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
           grep -q 'GetConfig().randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
-          grep -q 'GetConfig().enabled' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().timecycleColors' upstream/sa_modern/src/Game/Core/TimeCycle.cpp
           echo "Rainbomizer overlay integration points verified."
