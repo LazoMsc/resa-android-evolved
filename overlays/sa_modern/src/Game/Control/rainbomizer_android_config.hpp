@@ -35,10 +35,14 @@ inline std::string Trim(const std::string& value) {
     return value.substr(first, last - first + 1);
 }
 
+inline void ToLower(std::string& value) {
+    for (std::string::size_type i = 0; i < value.size(); ++i)
+        value[i] = (char)std::tolower((unsigned char)value[i]);
+}
+
 inline bool ParseBool(const std::string& value, bool& result) {
     std::string v = value;
-    std::transform(v.begin(), v.end(), v.begin(),
-        [](unsigned char c) { return (char)std::tolower(c); });
+    ToLower(v);
     if (v == "true" || v == "1" || v == "yes" || v == "on") {
         result = true; return true;
     }
@@ -66,16 +70,14 @@ inline void LoadConfig(Config& cfg) {
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
         if (line.front() == '[' && line.back() == ']') {
             section = line.substr(1, line.size() - 2);
-            std::transform(section.begin(), section.end(), section.begin(),
-                [](unsigned char c) { return (char)std::tolower(c); });
+            ToLower(section);
             continue;
         }
         const std::string::size_type equal = line.find('=');
         if (equal == std::string::npos) continue;
         std::string key = Trim(line.substr(0, equal));
         std::string value = Trim(line.substr(equal + 1));
-        std::transform(key.begin(), key.end(), key.begin(),
-            [](unsigned char c) { return (char)std::tolower(c); });
+        ToLower(key);
         if (section == "general") {
             if (key == "randomtraffic") ApplyBool(key, value, cfg.traffic.enabled);
             else if (key == "randompeds") ApplyBool(key, value, cfg.randomPeds);
@@ -109,12 +111,14 @@ inline void LoadConfig(Config& cfg) {
     }
 }
 
+inline Config CreateConfig() {
+    Config value;
+    LoadConfig(value);
+    return value;
+}
+
 inline const Config& GetConfig() {
-    static const Config config = []() {
-        Config value;
-        LoadConfig(value);
-        return value;
-    }();
+    static const Config config = CreateConfig();
     return config;
 }
 
