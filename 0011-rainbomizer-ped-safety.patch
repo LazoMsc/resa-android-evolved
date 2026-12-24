@@ -1,11 +1,9 @@
 diff --git a/src/Game/Peds/Ped.cpp b/src/Game/Peds/Ped.cpp
-index 0000000..0000000 100644
 --- a/src/Game/Peds/Ped.cpp
 +++ b/src/Game/Peds/Ped.cpp
-@@ -14,1 +14,2 @@
- #include "../Animation/AnimManager.h"
+@@ -0,0 +1 @@
 +#include "../Animation/CutsceneMgr.h"
-@@ -546,4 +547,6 @@
+@@ -546,3 +547,5 @@
  void CPed::SetModelIndex(uint32 index)
  {
 -    if (!IsPlayer())
