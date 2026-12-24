@@ -154,3 +154,11 @@ O Rainbomizer original também possui opções próprias por randomizador (por e
 - Ainda não foi encontrada uma camada comum de configuração Rainbomizer no motor Android; o patch de timecycle atual usa um `enabled = true` estático. A integração do arquivo de configuração é um pré-requisito para considerar os módulos configuráveis.
 - Os módulos de veículos de missão, randomização de missão, pickups/drops, áudio/diálogo, idioma, cutscenes e blips ainda precisam de auditoria/portagem. Não considerar essas funções implementadas apenas porque existem no Rainbomizer upstream.
 - A implementação Android deve estudar e adaptar os algoritmos do original, mas não copiar hooks de endereços fixos do executável Win32: o port deve usar APIs/sistemas reais de `sa_modern`.
+
+## Progresso de implementação — fundação de configuração
+
+- O patch `0005-rainbomizer-traffic.patch` agora contém uma estrutura central `Config` com opções independentes para tráfego, pedestres, comportamento de pedestres, cores de veículos, veículos/itens/missões, textos/áudio, mapa, HUD, inventário, fogo, explosões e timecycle.
+- O parser aceita seções INI, comentários `;`/`#`, espaços e valores booleanos `true/false`, `1/0`, `yes/no`, `on/off` (sem diferenciar maiúsculas/minúsculas).
+- A configuração é carregada uma vez por processo. No Android, o caminho é resolvido a partir de `GTASA_USER_DIR` (que aponta para `<pasta do jogo>/Usuario`) e lido de `<pasta do jogo>/rainbomizer.ini`. Se não existir, permanecem os defaults.
+- O módulo de tráfego já consulta `GetTrafficConfig()`; os demais módulos ainda precisam ser ligados às respectivas opções antes de serem considerados configuráveis.
+- **Ainda não há validação de compilação nem teste no aparelho desta alteração.** Nenhuma build foi solicitada ou deve ser gerada nesta fase.
