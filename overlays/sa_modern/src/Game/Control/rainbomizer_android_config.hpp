@@ -1,0 +1,124 @@
+#pragma once
+
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <fstream>
+#include <string>
+
+// Rainbomizer Android configuration. The file is read once per process:
+// edits take effect after the game is restarted.
+namespace RainbomizerAndroid {
+struct TrafficConfig {
+    bool enabled, cars, bikes, boats, aircraft, trains, trailers;
+    int forcedVehicleId;
+    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true),
+        aircraft(true), trains(true), trailers(true), forcedVehicleId(-1) {}
+};
+
+struct Config {
+    TrafficConfig traffic;
+    bool randomPeds, randomSpecialPeds, randomPedBehavior, vehicleColors;
+    bool missionVehicles, missionsRandom, missionItems;
+    bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
+    bool fireColors, explosionColors, coronaColors, timecycleColors;
+    Config() : randomPeds(true), randomSpecialPeds(false), randomPedBehavior(true), vehicleColors(true),
+        missionVehicles(true), missionsRandom(true), missionItems(true),
+        textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
+        fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true) {}
+};
+
+inline std::string Trim(const std::string& value) {
+    const std::string::size_type first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return std::string();
+    const std::string::size_type last = value.find_last_not_of(" \t\r\n");
+    return value.substr(first, last - first + 1);
+}
+
+inline bool ParseBool(const std::string& value, bool& result) {
+    std::string v = value;
+    std::transform(v.begin(), v.end(), v.begin(),
+        [](unsigned char c) { return (char)std::tolower(c); });
+    if (v == "true" || v == "1" || v == "yes" || v == "on") {
+        result = true; return true;
+    }
+    if (v == "false" || v == "0" || v == "no" || v == "off") {
+        result = false; return true;
+    }
+    return false;
+}
+
+inline void ApplyBool(const std::string& key, const std::string& value, bool& target) {
+    bool parsed = target;
+    if (ParseBool(value, parsed)) target = parsed;
+}
+
+inline void LoadConfig(Config& cfg) {
+    // GTASA_USER_DIR is <selected game data>/Usuario on Android. Resolve the
+    // INI beside the game data, not relative to the process working directory.
+    const char* userDir = std::getenv("GTASA_USER_DIR");
+    std::string path = userDir ? std::string(userDir) + "/../rainbomizer.ini" : "rainbomizer.ini";
+    std::ifstream file(path.c_str());
+    if (!file.is_open()) return; // Missing config: retain safe defaults.
+    std::string line, section;
+    while (std::getline(file, line)) {
+        line = Trim(line);
+        if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+        if (line.front() == '[' && line.back() == ']') {
+            section = line.substr(1, line.size() - 2);
+            std::transform(section.begin(), section.end(), section.begin(),
+                [](unsigned char c) { return (char)std::tolower(c); });
+            continue;
+        }
+        const std::string::size_type equal = line.find('=');
+        if (equal == std::string::npos) continue;
+        std::string key = Trim(line.substr(0, equal));
+        std::string value = Trim(line.substr(equal + 1));
+        std::transform(key.begin(), key.end(), key.begin(),
+            [](unsigned char c) { return (char)std::tolower(c); });
+        if (section == "general") {
+            if (key == "randomtraffic") ApplyBool(key, value, cfg.traffic.enabled);
+            else if (key == "randompeds") ApplyBool(key, value, cfg.randomPeds);
+            else if (key == "randomspecialpeds") ApplyBool(key, value, cfg.randomSpecialPeds);
+            else if (key == "randompedbehavior") ApplyBool(key, value, cfg.randomPedBehavior);
+        } else if (section == "vehicles") {
+            if (key == "vehiclecolors") ApplyBool(key, value, cfg.vehicleColors);
+            else if (key == "missionvehicles") ApplyBool(key, value, cfg.missionVehicles);
+        } else if (section == "missions") {
+            if (key == "missionsrandom") ApplyBool(key, value, cfg.missionsRandom);
+            else if (key == "missionitems") ApplyBool(key, value, cfg.missionItems);
+        } else if (section == "interface") {
+            if (key == "textsandaudio") ApplyBool(key, value, cfg.textsAndAudio);
+            else if (key == "mapicons") ApplyBool(key, value, cfg.mapIcons);
+            else if (key == "hudcolors") ApplyBool(key, value, cfg.hudColors);
+            else if (key == "inventoryicons") ApplyBool(key, value, cfg.inventoryIcons);
+        } else if (section == "effects") {
+            if (key == "firecolors") ApplyBool(key, value, cfg.fireColors);
+            else if (key == "explosioncolors") ApplyBool(key, value, cfg.explosionColors);
+            else if (key == "coronacolors") ApplyBool(key, value, cfg.coronaColors);
+        } else if (section == "world" && key == "timecyclecolors") {
+            ApplyBool(key, value, cfg.timecycleColors);
+        } else if (section == "traffic") {
+            if (key == "cars") ApplyBool(key, value, cfg.traffic.cars);
+            else if (key == "bikes") ApplyBool(key, value, cfg.traffic.bikes);
+            else if (key == "boats") ApplyBool(key, value, cfg.traffic.boats);
+            else if (key == "aircraft") ApplyBool(key, value, cfg.traffic.aircraft);
+            else if (key == "trains") ApplyBool(key, value, cfg.traffic.trains);
+            else if (key == "trailers") ApplyBool(key, value, cfg.traffic.trailers);
+        }
+    }
+}
+
+inline const Config& GetConfig() {
+    static const Config config = []() {
+        Config value;
+        LoadConfig(value);
+        return value;
+    }();
+    return config;
+}
+
+inline const TrafficConfig& GetTrafficConfig() {
+    return GetConfig().traffic;
+}
+} // namespace RainbomizerAndroid
