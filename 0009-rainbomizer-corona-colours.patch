@@ -1,6 +1,12 @@
 --- a/src/Game/Renderer/Coronas.cpp
 +++ b/src/Game/Renderer/Coronas.cpp
-@@ -771,6 +771,25 @@
+@@ -1,4 +1,5 @@
+ #include "Coronas.h"
+ #include "2DEffect.h"
+ #include "Draw.h"
+ #include "Sprite.h"
++#include "../Control/rainbomizer_android_config.hpp"
+@@ -771,6 +772,25 @@
      }
  }
  
@@ -32,7 +38,8 @@
      }
 +
 +    // Rainbomizer Android: one stable randomized colour per corona ID.
-+    RainbomizerRandomizeCoronaRGB(ID, R, G, B);
++    if (RainbomizerAndroid::GetConfig().fireColors)
++        RainbomizerRandomizeCoronaRGB(ID, R, G, B);
  
      Index = 0;
      while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)
