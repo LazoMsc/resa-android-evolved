@@ -66,12 +66,12 @@ def fetch_sources() -> tuple[Path, Path, Path]:
 
 def apply_patch_stack(sa: Path) -> list[str]:
     patch_dir = ROOT / "patches/sa_modern"
-    # Patches 0001-0004 live in patches/sa_modern; 0005-0009 were
-    # uploaded to the repository root. Collect both locations, deduplicated.
+    # Patches 0001-0004 live in patches/sa_modern; 0005-0010 are
+    # in the repository root. Collect both locations, deduplicated.
     patch_candidates = list(patch_dir.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patch_candidates += list(ROOT.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patches = sorted({p.name: p for p in patch_candidates}.values(), key=lambda p: p.name)
-    required = [f"{i:04d}" for i in range(1, 10)]
+    required = [f"{i:04d}" for i in range(1, 11)]
     found = [p.name[:4] for p in patches]
     missing = [n for n in required if n not in found]
     if missing:
