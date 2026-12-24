@@ -59,9 +59,12 @@ target_compile_definitions(PkgConfig::OPENAL INTERFACE AL_LIBTYPE_STATIC)
 set(OPENAL_FOUND ON)
 
 # --- ogg y vorbis (fuentes de la cache de Conan) ------------------------------------------------------------------------
+# ci_build_sa.py creates a deterministic Conan-compatible layout for vendored sources.
+# Use the exact include path: CMake's directory GLOB can miss nested package folders
+# on some generator/platform combinations.
 file(GLOB OGG_DIR LIST_DIRECTORIES true "${RESA_CONAN}/ogg*/s/src")
 file(GLOB VORBIS_DIR LIST_DIRECTORIES true "${RESA_CONAN}/vorbi*/s/src")
-file(GLOB OGG_INC LIST_DIRECTORIES true "${RESA_CONAN}/b/ogg*/p/include")
+set(OGG_INC "${RESA_CONAN}/ogg-rainbomizer/b/ogg-rainbomizer/p/include")
 foreach(v OGG_DIR VORBIS_DIR OGG_INC)
   list(LENGTH ${v} n)
   if(NOT n EQUAL 1)
