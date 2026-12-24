@@ -60,13 +60,14 @@ El motor trae ampliados los límites que en PC necesitaban un limit adjuster (lo
 
 - `assets/`: controles táctiles propios (SVG editables, PNG, atlas, temas, layouts y previews) y la tipografía Inter ([OFL](assets/fonts/OFL.txt)).
 - `android_sa/` y `native/sa/`: el APK del juego (actividad SDL2, mando táctil, estado del juego para los controles y CLEO).
-- `patches/sa_modern/`: los cambios de este port sobre sa_modern (GPL-3.0).
+- `patches/sa_modern/`: los cuatro parches de plataforma Android sobre sa_modern (GPL-3.0).
+- `overlays/sa_modern/`: archivos fuente completos que implementan la integración Rainbomizer; se copian sobre el checkout fijado de sa_modern, sin aplicar parches diff para esas funciones.
 - `native/input/`: sistema de entrada táctil en C++20 (punteros independientes, ejes, cámara, repetición y cancelación).
 - `android/`: Touch Lab, el laboratorio Android para probar los perfiles táctiles.
 - `tools/` y `scripts/`: generación y validación de assets, compilación Android, auditoría del ejecutable, inventario de direcciones fijas, censo de errores ARM64 y lanzador de pruebas de escritorio sin foco.
 - `docs/`: auditorías, decisiones técnicas y resultados.
 
-El motor es sa_modern (GPL-3.0): no se copia aquí, se descarga aparte en `upstream/sa_modern` y se le aplican los parches de `patches/sa_modern/`. El trabajo anterior sobre ReSA no se publica: ReSA y GTA Reversed no tienen licencia explícita. Véase [docs/ENGINE_COMPARISON.md](docs/ENGINE_COMPARISON.md#6-licencias-y-redistribución).
+El motor es sa_modern (GPL-3.0): no se copia aquí, se descarga aparte en `upstream/sa_modern`. Se aplican los cuatro parches de plataforma de `patches/sa_modern/` y luego se instalan los archivos fonte completos de `overlays/sa_modern/`, que mantêm a integração Rainbomizer sem depender de offsets ou contagens de hunks. El trabajo anterior sobre ReSA no se publica: ReSA y GTA Reversed no tienen licencia explícita. Véase [docs/ENGINE_COMPARISON.md](docs/ENGINE_COMPARISON.md#6-licencias-y-redistribución).
 
 ## Compilar el laboratorio táctil
 
