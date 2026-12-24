@@ -106,13 +106,13 @@ def prepare_vendored_ogg_vorbis(sa: Path) -> Path:
     # The Android wrapper compiles the vendored C sources directly.
     generated_ogg_header = ogg_package / "b/ogg-rainbomizer/p/include/ogg/config_types.h"
     generated_ogg_header.write_text(
-        "#pragma once\\n#include <stdint.h>\\n"
-        "typedef int16_t ogg_int16_t;\\n"
-        "typedef uint16_t ogg_uint16_t;\\n"
-        "typedef int32_t ogg_int32_t;\\n"
-        "typedef uint32_t ogg_uint32_t;\\n"
-        "typedef int64_t ogg_int64_t;\\n"
-        "typedef uint64_t ogg_uint64_t;\\n",
+        "#pragma once\n#include <stdint.h>\n"
+        "typedef int16_t ogg_int16_t;\n"
+        "typedef uint16_t ogg_uint16_t;\n"
+        "typedef int32_t ogg_int32_t;\n"
+        "typedef uint32_t ogg_uint32_t;\n"
+        "typedef int64_t ogg_int64_t;\n"
+        "typedef uint64_t ogg_uint64_t;\n",
         encoding="ascii")
     shutil.copytree(vorbis_src, vorbis_package / "s/src", dirs_exist_ok=True)
     return cache
