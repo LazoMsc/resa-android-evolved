@@ -10,7 +10,10 @@
      UInt32 GetIntColour(uint8 colour_id);
 --- a/src/Game/FrontEnd/hud_colour.cpp
 +++ b/src/Game/FrontEnd/hud_colour.cpp
-@@ -37,6 +37,30 @@
+@@ -1,1 +1,2 @@
+ #include "hud_colour.h"
++#include "../Control/rainbomizer_android_config.hpp"
+@@ -37,6 +38,30 @@
      SetRGBAValue(HUD_COLOUR_ENTRYEXIT_YELLOW, 255, 255, 0, 255);
  }
  
@@ -56,7 +59,8 @@
      Init2(pDatFile);
  
 +    // Randomize the shared HUD palette after the game systems are initialized.
-+    HudColour.RandomizePalette(CTimer::GetCurrentTimeInMilleseconds());
++    if (RainbomizerAndroid::GetConfig().hudColors)
++        HudColour.RandomizePalette(CTimer::GetCurrentTimeInMilleseconds());
 +
      InitUnknownRenderingSubsystem();
  
