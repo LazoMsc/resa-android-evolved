@@ -1,23 +1,31 @@
-# Parches de reSA Android Evolved sobre sa_modern
+# Integração Android e Rainbomizer sobre sa_modern
 
-`0001-resa-android.patch` se aplica sobre `upstream/sa_modern` en el commit `c529eb8` (rama principal de
-[sa_modern](https://github.com/gtasa-pc-matching/sa_modern), GPL-3.0):
+A base é o commit `c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2` de
+[sa_modern](https://github.com/Almamu/sa_modern), sob GPL-3.0.
 
+## Patches de plataforma
+
+Os arquivos `0001` a `0004` permanecem como patches porque representam as adaptações Android do port:
+
+- plataforma Android, tela e entrada;
+- ModLoader;
+- suporte a gamepads;
+- correções gráficas de mipmaps e profundidade.
+
+Eles são aplicados em ordem sobre o commit upstream fixado.
+
+## Implementação Rainbomizer
+
+A implementação Rainbomizer não usa mais patches diff. Os arquivos-fonte completos ficam em
+`overlays/sa_modern/src/Game/` e são instalados por:
+
+```sh
+python3 scripts/install_rainbomizer_overlay.py upstream/sa_modern
 ```
-git -C upstream/sa_modern checkout c529eb8
-git -C upstream/sa_modern apply ../../patches/sa_modern/0001-resa-android.patch
-git -C upstream/sa_modern apply ../../patches/sa_modern/0002-modloader.patch
-git -C upstream/sa_modern apply ../../patches/sa_modern/0003-android-gamepads.patch
-git -C upstream/sa_modern apply ../../patches/sa_modern/0004-graficos-mipmaps-profundidad.patch
-```
 
-Todo va bajo `#ifdef __ANDROID__`:
+O instalador valida o manifesto de nove arquivos, copia cada arquivo para o caminho correspondente
+no checkout e compara os bytes após a cópia. Assim, alterações de linhas no upstream não provocam
+falhas de contexto ou de contagem de hunks.
 
-- plataforma: `funopen`, el modo de pantalla mayor y que los sensores sin VID/PID no cuenten como mando;
-- pantalla ancha real, mando por defecto y sin ratón en tercera persona;
-- HUD para móvil: radar arriba a la izquierda, escala 1,3×, ayudas centradas, bloque de arma, vida y dinero alineado;
-- rendimiento: modos al 85, 75, 67 y 50 % de la pantalla, la resolución de render elegida en el editor
-  (`$RESA_RESOLUCION`) y el contador de FPS (`resa_fotograma`);
-- CLEO: los ganchos que llaman a `native/sa/android/cleo.cpp` (órdenes 0A8C+, arranque, no guardar los scripts CLEO, GXT propios).
-
-Los parches se aplican en orden y cada uno parte del anterior: un cambio nuevo va en el parche de su tema, generado como la diferencia entre `c529eb8` con los parches anteriores aplicados y el árbol actual. `0004` añade a los pases de gráficos los mipmaps de la imagen y la copia de la profundidad del mundo (ver `docs/modloader/SHADER_API.md`).
+Para adicionar ou modificar uma integração Rainbomizer, edite o arquivo completo correspondente
+dentro de `overlays/sa_modern/` e atualize o manifesto do instalador se um novo arquivo for incluído.
