@@ -3,7 +3,7 @@
 @@ -1,1 +1,2 @@
  #include "TimeCycle.h"
 +#include "../Control/rainbomizer_android_config.hpp"
-@@ -932,7 +933,65 @@
+@@ -932,7 +933,64 @@
      return Temp.m_fFarClip;
  }
  
