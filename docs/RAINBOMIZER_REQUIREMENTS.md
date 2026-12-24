@@ -162,3 +162,17 @@ O Rainbomizer original também possui opções próprias por randomizador (por e
 - A configuração é carregada uma vez por processo. No Android, o caminho é resolvido a partir de `GTASA_USER_DIR` (que aponta para `<pasta do jogo>/Usuario`) e lido de `<pasta do jogo>/rainbomizer.ini`. Se não existir, permanecem os defaults.
 - O módulo de tráfego já consulta `GetTrafficConfig()`; os demais módulos ainda precisam ser ligados às respectivas opções antes de serem considerados configuráveis.
 - **Ainda não há validação de compilação nem teste no aparelho desta alteração.** Nenhuma build foi solicitada ou deve ser gerada nesta fase.
+
+## Integração de configuração — atualização
+
+A fundação do INI foi conectada aos randomizadores que já existiam nos patches:
+- `RandomTraffic`: controla a substituição de modelos do tráfego e os filtros de classes em `[Traffic]`.
+- `TimecycleColors`: controla a paleta de céu/nuvens.
+- `VehicleColors`: controla a pintura aleatória; desativado, retorna ao seletor de cores original.
+- `HUDColors`: controla a randomização da paleta compartilhada do HUD.
+- `CoronaColors`: opção independente para cores de coronas/luzes.
+- `RandomPeds`: controla a troca de aparência de pedestres civis atualmente coberta pelo patch.
+
+A configuração de NPCs especiais, comportamento aleatório de pedestres, fogo/explosões, ícones, áudio, missões e itens ainda é apenas declarada no INI e não está ligada a implementações correspondentes. Não anunciar essas opções como funcionais antes da portagem.
+
+A auditoria anterior confirmou a aplicação limpa da base de configuração. Durante esta rodada foram identificados e corrigidos contadores de hunks em patches modificados; a nova execução de auditoria da pilha completa está pendente.
