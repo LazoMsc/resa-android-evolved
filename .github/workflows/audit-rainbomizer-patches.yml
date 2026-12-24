@@ -64,4 +64,5 @@ jobs:
           grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().timecycleColors' upstream/sa_modern/src/Game/Core/TimeCycle.cpp
           grep -q 'GetConfig().hudColors' upstream/sa_modern/src/Game/Core/Game.cpp
+          grep -q 'ResaVehiculoNuevo' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
           echo "Rainbomizer overlay integration points verified."
