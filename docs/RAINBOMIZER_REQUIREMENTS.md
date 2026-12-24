@@ -176,3 +176,11 @@ A fundação do INI foi conectada aos randomizadores que já existiam nos patche
 A configuração de NPCs especiais, comportamento aleatório de pedestres, fogo/explosões, ícones, áudio, missões e itens ainda é apenas declarada no INI e não está ligada a implementações correspondentes. Não anunciar essas opções como funcionais antes da portagem.
 
 A auditoria anterior confirmou a aplicação limpa da base de configuração. Durante esta rodada foram identificados e corrigidos contadores de hunks em patches modificados; a nova execução de auditoria da pilha completa está pendente.
+
+## Próxima etapa — NPCs especiais (planejamento técnico)
+
+- Adicionada a chave `[General] RandomSpecialPeds = false` ao parser central e ao exemplo INI. Ela é deliberadamente opt-in e **ainda não altera modelos**.
+- A troca atual de modelos em `CPed::SetModelIndex` só cobre pedestres civis. Não ampliar esse hook diretamente para policiais, paramédicos, bombeiros, gangues ou personagens de missão: `m_nPedType` preserva parte da função, mas scripts e tarefas podem consultar o model ID, animações, armas e componentes específicos.
+- Critérios para implementar NPCs especiais com segurança: separar identidade lógica/model ID original do modelo visual; preservar ped type, inteligência/tarefas, armas, stats e relações de grupo; validar modelos compatíveis com skeleton/animações; excluir cutscenes e entidades em missão até passar testes dedicados; fallback imediato ao modelo original quando streaming falhar.
+- Próxima implementação deve começar com classes especiais não ligadas a missão (polícia/serviços públicos), com listas explícitas de modelos compatíveis e testes de perseguição, combate, atendimento e entrada/saída de veículos. Personagens de missão ficam para etapa posterior, pois são os mais propensos a depender de model IDs exatos.
+- Não existe build de teste nesta etapa. A auditoria de patches anterior falhava no hunk de include de `0007-rainbomizer-car-colours.patch`; o anchor foi corrigido e a nova auditoria está em execução.
