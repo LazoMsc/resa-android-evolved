@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'patches/sa_modern/**'
+      - 'overlays/sa_modern/**'
+      - 'scripts/install_rainbomizer_overlay.py'
       - 'native/sa/**'
       - 'android_sa/**'
       - 'assets/controls/**'
