@@ -52,7 +52,7 @@ new file mode 100644
 index 0000000..12fcd77
 --- /dev/null
 +++ b/src/Game/Control/rainbomizer_android_config.hpp
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,123 @@
 +#pragma once
 +
 +#include <algorithm>
@@ -76,7 +76,7 @@ index 0000000..12fcd77
 +    bool randomPeds, randomPedBehavior, vehicleColors;
 +    bool missionVehicles, missionsRandom, missionItems;
 +    bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
-+    bool fireColors, explosionColors, timecycleColors;
++    bool fireColors, explosionColors, coronaColors, timecycleColors;
 +    Config() : randomPeds(true), randomPedBehavior(true), vehicleColors(true),
 +        missionVehicles(true), missionsRandom(true), missionItems(true),
 +        textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
@@ -149,6 +149,7 @@ index 0000000..12fcd77
 +        } else if (section == "effects") {
 +            if (key == "firecolors") ApplyBool(key, value, cfg.fireColors);
 +            else if (key == "explosioncolors") ApplyBool(key, value, cfg.explosionColors);
++            else if (key == "coronacolors") ApplyBool(key, value, cfg.coronaColors);
 +        } else if (section == "world" && key == "timecyclecolors") {
 +            ApplyBool(key, value, cfg.timecycleColors);
 +        } else if (section == "traffic") {
