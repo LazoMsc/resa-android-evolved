@@ -68,7 +68,8 @@ def apply_patch_stack(sa: Path) -> list[str]:
     patch_dir = ROOT / "patches/sa_modern"
     # Patches 0001-0004 live in patches/sa_modern; 0005-0010 are
     # in the repository root. Collect both locations, deduplicated.
-    # 0010 adds the first conservative generic-pedestrian randomizer.
+    # 0010 adds the first conservative generic-pedestrian randomizer; its
+    # unified-diff context is independently checked by the audit workflow.
     patch_candidates = list(patch_dir.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patch_candidates += list(ROOT.glob("[0-9][0-9][0-9][0-9]-*.patch"))
     patches = sorted({p.name: p for p in patch_candidates}.values(), key=lambda p: p.name)
