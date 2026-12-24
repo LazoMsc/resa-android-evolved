@@ -37,3 +37,4 @@ index 0000000..0000000 100644
      m_nFlags.bIsVisible = true;
  
      CEntity::SetModelIndex(index);
+ 
