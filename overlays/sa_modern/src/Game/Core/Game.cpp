@@ -59,6 +59,7 @@
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Control/record.h"
+#include "../Control/rainbomizer_android_config.hpp"
 #include "../Control/restart.h"
 #include "../Control/roadblocks.h"
 #include "../Control/script.h"
