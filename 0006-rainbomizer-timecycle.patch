@@ -1,6 +1,8 @@
 --- a/src/Game/Core/TimeCycle.cpp
 +++ b/src/Game/Core/TimeCycle.cpp
-@@ -932,7 +932,66 @@
+@@ -1,3 +1,4 @@
++#include "../Control/rainbomizer_android_config.hpp"
+@@ -932,7 +933,66 @@
      return Temp.m_fFarClip;
  }
  
@@ -22,10 +24,8 @@
 +
 +static void RainbomizerRandomizeCurrentTimeCycle(CColourSet &colours)
 +{
-+    // Keep the feature isolated and easy to disable until an Android config
-+    // parser is wired into the public ReSA build.
-+    static const bool enabled = true;
-+    if (!enabled)
++    // Configuration is read once at startup; edits require a restart.
++    if (!RainbomizerAndroid::GetConfig().timecycleColors)
 +        return;
 +
 +    unsigned int seed = 0x52424D5u;
