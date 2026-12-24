@@ -1,0 +1,57 @@
+name: Audit Rainbomizer patches
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.patch'
+      - 'patches/sa_modern/**'
+      - '.github/workflows/audit-rainbomizer-patches.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit-patch-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Fetch exact upstream source
+        run: |
+          git clone --filter=blob:none https://github.com/Almamu/sa_modern.git upstream/sa_modern
+          git -C upstream/sa_modern fetch --depth 1 origin c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2
+          git -C upstream/sa_modern checkout --detach FETCH_HEAD
+
+      - name: Validate and apply every patch in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t patches < <(find patches/sa_modern . -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.patch' -print | sort -u)
+          printf 'Found %s patches\n' "${#patches[@]}"
+          expected=9
+          if [ "${#patches[@]}" -ne "$expected" ]; then
+            echo "Expected $expected patches, found ${#patches[@]}"
+            printf '%s\n' "${patches[@]}"
+            exit 1
+          fi
+          for i in $(seq -w 1 9); do
+            prefix=$(printf '%04d' "$((10#$i))")
+            matches=()
+            for p in "${patches[@]}"; do
+              [[ "$(basename "$p")" == "$prefix-"* ]] && matches+=("$p")
+            done
+            if [ "${#matches[@]}" -ne 1 ]; then
+              echo "Expected exactly one patch with prefix $prefix"
+              exit 1
+            fi
+            echo "::group::Checking ${matches[0]}"
+            git -C upstream/sa_modern apply --check "$GITHUB_WORKSPACE/${matches[0]}"
+            git -C upstream/sa_modern apply "$GITHUB_WORKSPACE/${matches[0]}"
+            echo "PASS: ${matches[0]}"
+            echo "::endgroup::"
+          done
+          echo "All nine patches apply cleanly to the pinned upstream commit."
