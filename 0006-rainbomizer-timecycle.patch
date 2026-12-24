@@ -35,19 +35,15 @@
 +    if (!seed)
 +        seed = 1;
 +
-+    colours.m_fAmbientRed = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
-+    colours.m_fAmbientGreen = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
-+    colours.m_fAmbientBlue = (float)RainbomizerTimeCycleRange(seed, 100) / 255.0f;
-+    colours.m_fAmbientRed_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
-+    colours.m_fAmbientGreen_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
-+    colours.m_fAmbientBlue_Obj = (float)(50 + RainbomizerTimeCycleRange(seed, 205)) / 255.0f;
++    // Keep engine-calculated ambient lighting intact; unconstrained random
++    // values can overexpose cutscenes and invalidate material lighting.
 +
-+    colours.m_nSkyTopRed = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nSkyTopGreen = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nSkyTopBlue = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nSkyBottomRed = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nSkyBottomGreen = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nSkyBottomBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nSkyTopRed = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nSkyTopGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nSkyTopBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nSkyBottomRed = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nSkyBottomGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nSkyBottomBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
 +    colours.m_nSunCoreRed = RainbomizerTimeCycleRange(seed, 255);
 +    colours.m_nSunCoreGreen = RainbomizerTimeCycleRange(seed, 255);
 +    colours.m_nSunCoreBlue = RainbomizerTimeCycleRange(seed, 255);
@@ -55,19 +51,15 @@
 +    colours.m_nSunCoronaGreen = RainbomizerTimeCycleRange(seed, 255);
 +    colours.m_nSunCoronaBlue = RainbomizerTimeCycleRange(seed, 255);
 +
-+    colours.m_nLowCloudsRed = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nLowCloudsGreen = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nLowCloudsBlue = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nFluffyCloudsBottomRed = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nFluffyCloudsBottomGreen = RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_nFluffyCloudsBottomBlue = RainbomizerTimeCycleRange(seed, 255);
++    colours.m_nLowCloudsRed = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nLowCloudsGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nLowCloudsBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nFluffyCloudsBottomRed = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nFluffyCloudsBottomGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
++    colours.m_nFluffyCloudsBottomBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
 +
-+    colours.m_fFarClip = (float)(100 + RainbomizerTimeCycleRange(seed, 1400));
-+    colours.m_fFogStart = (float)(-22 + RainbomizerTimeCycleRange(seed, 122));
-+    colours.m_fWaterRed = (float)RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_fWaterGreen = (float)RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_fWaterBlue = (float)RainbomizerTimeCycleRange(seed, 255);
-+    colours.m_fWaterAlpha = (float)(30 + RainbomizerTimeCycleRange(seed, 225));
++    // Preserve original fog, draw distance and water parameters until safe
++    // per-weather bounds have been measured from the stock timecycle data.
 +}
 +
  void CTimeCycle::Update()
