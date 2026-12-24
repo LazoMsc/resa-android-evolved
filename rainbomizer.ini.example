@@ -5,6 +5,8 @@
 [General]
 RandomTraffic = true
 RandomPeds = true
+; Special role/mission NPCs remain disabled until model-identity safety is implemented.
+RandomSpecialPeds = false
 RandomPedBehavior = true
 
 [Traffic]
