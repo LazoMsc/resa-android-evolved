@@ -2,17 +2,23 @@ diff --git a/src/Game/Control/carctrl.cpp b/src/Game/Control/carctrl.cpp
 index cf629bf..d96e3fa 100644
 --- a/src/Game/Control/carctrl.cpp
 +++ b/src/Game/Control/carctrl.cpp
-@@ -7,6 +7,9 @@
- // (#1328); with these ahead of it GetAIHeliToAttackPlayer keeps its bytes. Android's include list is sorted by path, so
- // its order isn't evidence
+@@ -9,6 +9,10 @@
  #include <math.h>
-+#include <vector>
-+#include <cstdlib>
-+#include "rainbomizer_android_config.hpp"
+ #include <vector>
+ #include <cstdlib>
+ #include "rainbomizer_android_config.hpp"
++#include "../ModelInfo/ModelInfo.h"
  #include "../Core/Debug.h"
  #include "../Maths/Vector2D.h"
  #include "../Maths/matrix.h"
-@@ -1799,1 +1802,22 @@
+@@ -1791,8 +1795,29 @@
+         *CarRating = CARRATING_NORMAL;
+ 
+         if (CTheScripts::ForceRandomCarModel != -1)
+         {
+             return CTheScripts::ForceRandomCarModel;
+         }
+ 
 -        return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
 +        const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
 +        if (cfg.enabled) {
@@ -37,7 +43,11 @@ index cf629bf..d96e3fa 100644
 +                return candidates[std::rand() % candidates.size()];
 +        }
 +        return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
-
+     }
+ 
+     return -1;
+ }
+ 
 diff --git a/src/Game/Control/rainbomizer_android_config.hpp b/src/Game/Control/rainbomizer_android_config.hpp
 new file mode 100644
 index 0000000..12fcd77
