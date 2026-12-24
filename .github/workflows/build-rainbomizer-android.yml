@@ -10,6 +10,7 @@ on:
       - 'android_sa/**'
       - 'assets/controls/**'
       - 'tools/ci_build_sa.py'
+      - '*.patch'
       - '.github/workflows/build-rainbomizer-android.yml'
 
 permissions:
