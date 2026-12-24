@@ -21,61 +21,27 @@ index cf629bf..d96e3fa 100644
 +// vehicle and applying its normal population/mission rules.
 +static int32 RainbomizerChooseLoadedTrafficVehicle()
 +{
-+    using namespace rainbomizer;
-+
-+    auto& cfg = RainbomizerAndroid::GetTrafficConfig();
-+    if (!cfg.enabled)
-+        return -1;
-+
-+    VehicleSelectionConfig selection;
-+    selection.allow_police = true;
-+    selection.allow_mission_only = true;
-+
-+    selection.enabled_categories = 0;
-+    if (cfg.cars)     selection.enabled_categories |= CategoryBit(VehicleCategory::Car);
-+    if (cfg.bikes)    selection.enabled_categories |= CategoryBit(VehicleCategory::Bike);
-+    if (cfg.boats)    selection.enabled_categories |= CategoryBit(VehicleCategory::Boat);
-+    if (cfg.aircraft) selection.enabled_categories |= CategoryBit(VehicleCategory::Aircraft);
-+    if (cfg.trains)   selection.enabled_categories |= CategoryBit(VehicleCategory::Train);
-+    if (cfg.trailers) selection.enabled_categories |= CategoryBit(VehicleCategory::Trailer);
-+
-+    if (cfg.forcedVehicleId >= 400 && cfg.forcedVehicleId <= 611)
-+        selection.forced_model = cfg.forcedVehicleId;
-+
-+    std::vector<VehicleCandidate> candidates;
++    const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
++    if (!cfg.enabled) return -1;
++    if (cfg.forcedVehicleId >= 400 && cfg.forcedVehicleId <= 611 && CStreaming::HasModelLoaded(cfg.forcedVehicleId))
++        return cfg.forcedVehicleId;
++    std::vector<int32> candidates;
 +    candidates.reserve(212);
-+
-+    for (int32 model = 400; model <= 611; ++model)
-+    {
-+        if (!CStreaming::HasModelLoaded(model))
-+            continue;
-+
-+        VehicleCategory category;
-+        if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model))
-+            category = VehicleCategory::Aircraft;
-+        else if (CModelInfo::IsBoatModel(model))
-+            category = VehicleCategory::Boat;
-+        else if (CModelInfo::IsTrainModel(model))
-+            category = VehicleCategory::Train;
-+        else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
-+            category = VehicleCategory::Bike;
-+        else if (CModelInfo::IsTrailerModel(model))
-+            category = VehicleCategory::Trailer;
-+        else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
-+                 CModelInfo::IsMonsterTruckModel(model))
-+            category = VehicleCategory::Car;
-+        else
-+            continue;
-+
-+        candidates.push_back({model, category, true, false, false});
++    for (int32 model = 400; model <= 611; ++model) {
++        if (!CStreaming::HasModelLoaded(model)) continue;
++        bool allowed = false;
++        if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model)) allowed = cfg.aircraft;
++        else if (CModelInfo::IsBoatModel(model)) allowed = cfg.boats;
++        else if (CModelInfo::IsTrainModel(model)) allowed = cfg.trains;
++        else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model)) allowed = cfg.bikes;
++        else if (CModelInfo::IsTrailerModel(model)) allowed = cfg.trailers;
++        else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) || CModelInfo::IsMonsterTruckModel(model)) allowed = cfg.cars;
++        if (allowed) candidates.push_back(model);
 +    }
-+
-+    static VehicleSelector selector(0x52424D32u);
-+    const auto selected = selector.Select(candidates, selection);
-+    return selected.has_value() ? *selected : -1;
++    if (candidates.empty()) return -1;
++    return candidates[std::rand() % candidates.size()];
 +}
-+
- int32 CCarCtrl::ChooseModel(int32 *CarRating)
++ int32 CCarCtrl::ChooseModel(int32 *CarRating)
  {
      Int32 MI, Tries;
 @@ -1795,6 +1857,11 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
@@ -103,18 +69,19 @@ index 0000000..12fcd77
 +// configuration and per-randomizer enable switches are a later integration task.
 +namespace RainbomizerAndroid {
 +struct TrafficConfig {
-+    bool enabled = true;
-+    bool cars = true;
-+    bool bikes = true;
-+    bool boats = true;
-+    bool aircraft = true;
-+    bool trains = true;
-+    bool trailers = true;
-+    int forcedVehicleId = -1;
++    bool enabled;
++    bool cars;
++    bool bikes;
++    bool boats;
++    bool aircraft;
++    bool trains;
++    bool trailers;
++    int forcedVehicleId;
++    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true), aircraft(true), trains(true), trailers(true), forcedVehicleId(-1) {}
 +};
 +
-+inline TrafficConfig& GetTrafficConfig() {
-+    static TrafficConfig config;
++inline const TrafficConfig& GetTrafficConfig() {
++    static const TrafficConfig config;
 +    return config;
 +}
 +} // namespace RainbomizerAndroid
