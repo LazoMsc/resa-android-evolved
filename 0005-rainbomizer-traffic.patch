@@ -52,7 +52,7 @@ new file mode 100644
 index 0000000..12fcd77
 --- /dev/null
 +++ b/src/Game/Control/rainbomizer_android_config.hpp
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,122 @@
 +#pragma once
 +
 +#include <algorithm>
