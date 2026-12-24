@@ -2,7 +2,12 @@ diff --git a/src/Game/Peds/Ped.cpp b/src/Game/Peds/Ped.cpp
 index 0000000..0000000 100644
 --- a/src/Game/Peds/Ped.cpp
 +++ b/src/Game/Peds/Ped.cpp
-@@ -518,6 +518,34 @@
+@@ -1,3 +1,4 @@
+ #include "../Core/Pad.h"
+ #include "../Objects/Object.h"
+ #include "../ModelInfo/PedModelInfo.h"
++#include "../Control/rainbomizer_android_config.hpp"
+@@ -518,6 +519,34 @@
 -void CPed::SetModelIndex(uint32 index)
 +// Rainbomizer Android: choose only already-loaded generic pedestrian models.
 +// Gang members and police keep their original groups in this first pass;
@@ -31,7 +36,8 @@ index 0000000..0000000 100644
 +
 +void CPed::SetModelIndex(uint32 index)
  {
-+    if (!IsPlayer() && (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE))
++    if (RainbomizerAndroid::GetConfig().randomPeds && !IsPlayer() &&
++        (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE))
 +        index = RainbomizerAndroidChoosePedModel(index);
 +
      m_nFlags.bIsVisible = true;
