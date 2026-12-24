@@ -38,7 +38,7 @@
      }
 +
 +    // Rainbomizer Android: one stable randomized colour per corona ID.
-+    if (RainbomizerAndroid::GetConfig().fireColors)
++    if (RainbomizerAndroid::GetConfig().coronaColors)
 +        RainbomizerRandomizeCoronaRGB(ID, R, G, B);
  
      Index = 0;
