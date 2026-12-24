@@ -8,71 +8,27 @@
  #include <ctype.h>
  #include <math.h>
  #include <string.h>
-@@ -1725,43 +1726,54 @@
--void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
--{
+@@ -1725,10 +1726,11 @@
+ void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
+ {
 -    if (m_numPossibleColours == 0 || CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT))
--    {
--        col1 = 0;
--        col2 = 0;
--        col3 = 0;
--        col4 = 0;
--        return;
--    }
--
--    if (CCheat::IsCheatActive(CCheat::PINKCARS_CHEAT))
--    {
--        col1 = VEHICLE_COLOUR_PINK;
--        col2 = VEHICLE_COLOUR_PINK;
--        col3 = VEHICLE_COLOUR_PINK;
--        col4 = VEHICLE_COLOUR_PINK;
--        return;
--    }
--
--    m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
--    col1 = m_possibleColours[0][m_lastColUsed];
--    col2 = m_possibleColours[1][m_lastColUsed];
--    col3 = m_possibleColours[2][m_lastColUsed];
--    col4 = m_possibleColours[3][m_lastColUsed];
--
--    if (m_numPossibleColours > 1)
--    {
--        CVehicle *pPlayerVehicle = FindPlayerVehicle();
--        if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
--        {
--            if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&
--                pPlayerVehicle->m_colour3 == col3 && pPlayerVehicle->m_colour4 == col4)
--            {
--                m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
--                col1 = m_possibleColours[0][m_lastColUsed];
--                col2 = m_possibleColours[1][m_lastColUsed];
--                col3 = m_possibleColours[2][m_lastColUsed];
--                col4 = m_possibleColours[3][m_lastColUsed];
--            }
--        }
--    }
--}
-+void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
-+{
 +    const bool randomize = RainbomizerAndroid::GetConfig().vehicleColors;
-+    if (CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT) || (m_numPossibleColours == 0 && !randomize))
-+    {
-+        col1 = 0;
-+        col2 = 0;
-+        col3 = 0;
-+        col4 = 0;
-+        return;
-+    }
-+
-+    if (CCheat::IsCheatActive(CCheat::PINKCARS_CHEAT))
-+    {
-+        col1 = VEHICLE_COLOUR_PINK;
-+        col2 = VEHICLE_COLOUR_PINK;
-+        col3 = VEHICLE_COLOUR_PINK;
-+        col4 = VEHICLE_COLOUR_PINK;
-+        return;
-+    }
-+
++    if ((m_numPossibleColours == 0 && !randomize) || CCheat::IsCheatActive(CCheat::BLACKCARS_CHEAT))
+     {
+         col1 = 0;
+         col2 = 0;
+         col3 = 0;
+         col4 = 0;
+@@ -1736,10 +1737,19 @@
+     if (CCheat::IsCheatActive(CCheat::PINKCARS_CHEAT))
+     {
+         col1 = VEHICLE_COLOUR_PINK;
+         col2 = VEHICLE_COLOUR_PINK;
+         col3 = VEHICLE_COLOUR_PINK;
+         col4 = VEHICLE_COLOUR_PINK;
+         return;
+     }
+ 
 +    if (randomize)
 +    {
 +        // Randomize all four paint channels, including vehicles without IDE colour variants.
@@ -83,26 +39,4 @@
 +        return;
 +    }
 +
-+    m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
-+    col1 = m_possibleColours[0][m_lastColUsed];
-+    col2 = m_possibleColours[1][m_lastColUsed];
-+    col3 = m_possibleColours[2][m_lastColUsed];
-+    col4 = m_possibleColours[3][m_lastColUsed];
-+
-+    if (m_numPossibleColours > 1)
-+    {
-+        CVehicle *pPlayerVehicle = FindPlayerVehicle();
-+        if (pPlayerVehicle && CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex()) == this)
-+        {
-+            if (pPlayerVehicle->m_colour1 == col1 && pPlayerVehicle->m_colour2 == col2 &&
-+                pPlayerVehicle->m_colour3 == col3 && pPlayerVehicle->m_colour4 == col4)
-+            {
-+                m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
-+                col1 = m_possibleColours[0][m_lastColUsed];
-+                col2 = m_possibleColours[1][m_lastColUsed];
-+                col3 = m_possibleColours[2][m_lastColUsed];
-+                col4 = m_possibleColours[3][m_lastColUsed];
-+            }
-+        }
-+    }
-+}
+     m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
