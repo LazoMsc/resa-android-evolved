@@ -126,7 +126,7 @@ O comportamento de avião ou barco no tráfego não deve ser simulado apenas mud
 
 ## Estado atual conhecido do repositório
 
-Na revisão consultada, o patch `0010-rainbomizer-pedestrians.patch` ainda randomiza apenas pedestres civis do tipo masculino/feminino e exclui intervalos de modelos. Portanto, a randomização de aparência de policiais, emergência, gangues e personagens de missão **não está implementada**. A implementação atual de timecycle também usa uma paleta determinística por hora/clima e ainda precisa ser integrada ao futuro sistema de configuração. Os requisitos acima não devem ser confundidos com código já entregue.
+Na revisão atual, o arquivo completo `overlays/sa_modern/src/Game/Peds/Ped.cpp` randomiza apenas pedestres civis do tipo masculino/feminino e exclui intervalos de modelos. Portanto, a randomização de aparência de policiais, emergência, gangues e personagens de missão **não está implementada**. A implementação atual de timecycle também usa uma paleta determinística por hora/clima e ainda precisa ser integrada ao futuro sistema de configuração. Os requisitos acima não devem ser confundidos com código já entregue.
 
 
 ## Referência de paridade com o Rainbomizer original
@@ -149,23 +149,23 @@ O Rainbomizer original também possui opções próprias por randomizador (por e
 
 ### Estado de paridade nesta revisão
 
-- O repositório possui patches Android iniciais para tráfego, timecycle, cores de carros, paleta do HUD, cores de coronas e pedestres civis.
+- O repositório mantém os quatro patches de plataforma Android em `patches/sa_modern/` e os arquivos-fonte completos da integração Rainbomizer em `overlays/sa_modern/`: tráfego, timecycle, cores de veículos, paleta do HUD, coronas e pedestres civis.
 - O randomizador de pedestres atual ainda não cobre os grupos e personagens especiais configuráveis no original.
-- Ainda não foi encontrada uma camada comum de configuração Rainbomizer no motor Android; o patch de timecycle atual usa um `enabled = true` estático. A integração do arquivo de configuração é um pré-requisito para considerar os módulos configuráveis.
+- A camada comum `rainbomizer_android_config.hpp` já lê o INI uma vez por inicialização. As opções ligadas a módulos implementados consultam essa configuração; as demais continuam reservadas e não têm efeito.
 - Os módulos de veículos de missão, randomização de missão, pickups/drops, áudio/diálogo, idioma, cutscenes e blips ainda precisam de auditoria/portagem. Não considerar essas funções implementadas apenas porque existem no Rainbomizer upstream.
 - A implementação Android deve estudar e adaptar os algoritmos do original, mas não copiar hooks de endereços fixos do executável Win32: o port deve usar APIs/sistemas reais de `sa_modern`.
 
 ## Progresso de implementação — fundação de configuração
 
-- O patch `0005-rainbomizer-traffic.patch` agora contém uma estrutura central `Config` com opções independentes para tráfego, pedestres, comportamento de pedestres, cores de veículos, veículos/itens/missões, textos/áudio, mapa, HUD, inventário, fogo, explosões e timecycle.
+- O arquivo `overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp` contém a estrutura central `Config` com opções independentes para tráfego, pedestres, comportamento de pedestres, cores de veículos, veículos/itens/missões, textos/áudio, mapa, HUD, inventário, fogo, explosões e timecycle.
 - O parser aceita seções INI, comentários `;`/`#`, espaços e valores booleanos `true/false`, `1/0`, `yes/no`, `on/off` (sem diferenciar maiúsculas/minúsculas).
 - A configuração é carregada uma vez por processo. No Android, o caminho é resolvido a partir de `GTASA_USER_DIR` (que aponta para `<pasta do jogo>/Usuario`) e lido de `<pasta do jogo>/rainbomizer.ini`. Se não existir, permanecem os defaults.
-- O módulo de tráfego já consulta `GetTrafficConfig()`; os demais módulos ainda precisam ser ligados às respectivas opções antes de serem considerados configuráveis.
+- Os módulos já conectados consultam `GetTrafficConfig()` ou `GetConfig()`; as opções reservadas ainda precisam de implementação antes de serem consideradas funcionais.
 - **Ainda não há validação de compilação nem teste no aparelho desta alteração.** Nenhuma build foi solicitada ou deve ser gerada nesta fase.
 
 ## Integração de configuração — atualização
 
-A fundação do INI foi conectada aos randomizadores que já existiam nos patches:
+A fundação do INI foi conectada aos randomizadores já presentes nos arquivos-fonte do overlay:
 - `RandomTraffic`: controla a substituição de modelos do tráfego e os filtros de classes em `[Traffic]`.
 - `TimecycleColors`: controla a paleta de céu/nuvens.
 - `VehicleColors`: controla a pintura aleatória; desativado, retorna ao seletor de cores original.
@@ -175,7 +175,7 @@ A fundação do INI foi conectada aos randomizadores que já existiam nos patche
 
 A configuração de NPCs especiais, comportamento aleatório de pedestres, fogo/explosões, ícones, áudio, missões e itens ainda é apenas declarada no INI e não está ligada a implementações correspondentes. Não anunciar essas opções como funcionais antes da portagem.
 
-A auditoria anterior confirmou a aplicação limpa da base de configuração. Durante esta rodada foram identificados e corrigidos contadores de hunks em patches modificados; a nova execução de auditoria da pilha completa está pendente.
+A integração foi migrada de seis patches Rainbomizer para nove arquivos-fonte completos. A auditoria atual aplica apenas os quatro patches de plataforma Android, instala os nove arquivos do overlay e verifica os pontos de integração. A compilação ARM64 está em validação separada.
 
 ## Próxima etapa — NPCs especiais (planejamento técnico)
 
@@ -183,4 +183,4 @@ A auditoria anterior confirmou a aplicação limpa da base de configuração. Du
 - A troca atual de modelos em `CPed::SetModelIndex` só cobre pedestres civis. Não ampliar esse hook diretamente para policiais, paramédicos, bombeiros, gangues ou personagens de missão: `m_nPedType` preserva parte da função, mas scripts e tarefas podem consultar o model ID, animações, armas e componentes específicos.
 - Critérios para implementar NPCs especiais com segurança: separar identidade lógica/model ID original do modelo visual; preservar ped type, inteligência/tarefas, armas, stats e relações de grupo; validar modelos compatíveis com skeleton/animações; excluir cutscenes e entidades em missão até passar testes dedicados; fallback imediato ao modelo original quando streaming falhar.
 - Próxima implementação deve começar com classes especiais não ligadas a missão (polícia/serviços públicos), com listas explícitas de modelos compatíveis e testes de perseguição, combate, atendimento e entrada/saída de veículos. Personagens de missão ficam para etapa posterior, pois são os mais propensos a depender de model IDs exatos.
-- Não existe build de teste nesta etapa. A auditoria de patches anterior falhava no hunk de include de `0007-rainbomizer-car-colours.patch`; o anchor foi corrigido e a nova auditoria está em execução.
+- A implementação de NPCs especiais ainda não foi iniciada. A integração Rainbomizer agora é feita por arquivos-fonte completos, sem depender de hunks diff. A auditoria da nova estrutura passou; a compilação ARM64 e os testes no aparelho ainda precisam ser concluídos.
