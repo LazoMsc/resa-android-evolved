@@ -128,3 +128,29 @@ O comportamento de avião ou barco no tráfego não deve ser simulado apenas mud
 
 Na revisão consultada, o patch `0010-rainbomizer-pedestrians.patch` ainda randomiza apenas pedestres civis do tipo masculino/feminino e exclui intervalos de modelos. Portanto, a randomização de aparência de policiais, emergência, gangues e personagens de missão **não está implementada**. A implementação atual de timecycle também usa uma paleta determinística por hora/clima e ainda precisa ser integrada ao futuro sistema de configuração. Os requisitos acima não devem ser confundidos com código já entregue.
 
+
+## Referência de paridade com o Rainbomizer original
+
+A configuração oficial do Rainbomizer organiza os recursos em randomizadores separados. A adaptação deve manter essa separação, ainda que os nomes do arquivo Android sejam simplificados. O inventário de referência inclui:
+
+| Módulo original | Escopo que deve ser preservado na adaptação |
+| --- | --- |
+| Colour / TimeCycle | Cores de veículos, HUD, marcadores, textos, sprites, luzes, nuvens, estrelas, fogo, fades, céu, água e clima. |
+| Traffic / Parked Car | Tráfego comum e especial, veículos estacionados, trens, barcos, aeronaves, motos, trailers e veículos de emergência. |
+| Script Vehicle | Veículos de missões e atividades secundárias, incluindo regras de compatibilidade e exceções de scripts. |
+| Mission | Randomização de missões, vínculos entre marcadores e missões, progressão, falhas e teletransportes. |
+| Weapon / Pickups | Armas de jogador e NPCs, pickups de mundo/missão, colecionáveis, dinheiro e drops de pedestres. |
+| Player / Ped / Cutscene | Modelo e roupa do jogador, aparência de pedestres comuns, policiais, gangues, personagens especiais e modelos de cutscene. |
+| Sound / Language / GXT | Falas de missões e pedestres, efeitos sonoros, idiomas e textos de interface. |
+| Map / Blip / Wanted / Riot / Police Heli | Ícones de radar, blips, sistema de procurado, eventos de tumulto e helicóptero policial funcional. |
+| Handling / Weapon Stats / Particle / Object / Respawn / Animation | Randomizadores experimentais do original; devem ser avaliados individualmente e não ativados por padrão sem validação de estabilidade. |
+
+O Rainbomizer original também possui opções próprias por randomizador (por exemplo, permitir aeronaves/barcos no tráfego, randomizar policiais e gangues, randomizar drops, escolher se a missão usa padrões genéricos ou ignora verificações). O arquivo Android deve expor controles equivalentes quando o módulo correspondente for portado. Não reduzir tudo a um único botão genérico se o original oferece controles separados.
+
+### Estado de paridade nesta revisão
+
+- O repositório possui patches Android iniciais para tráfego, timecycle, cores de carros, paleta do HUD, cores de coronas e pedestres civis.
+- O randomizador de pedestres atual ainda não cobre os grupos e personagens especiais configuráveis no original.
+- Ainda não foi encontrada uma camada comum de configuração Rainbomizer no motor Android; o patch de timecycle atual usa um `enabled = true` estático. A integração do arquivo de configuração é um pré-requisito para considerar os módulos configuráveis.
+- Os módulos de veículos de missão, randomização de missão, pickups/drops, áudio/diálogo, idioma, cutscenes e blips ainda precisam de auditoria/portagem. Não considerar essas funções implementadas apenas porque existem no Rainbomizer upstream.
+- A implementação Android deve estudar e adaptar os algoritmos do original, mas não copiar hooks de endereços fixos do executável Win32: o port deve usar APIs/sistemas reais de `sa_modern`.
