@@ -1,6 +1,6 @@
 --- a/src/Game/Core/TimeCycle.cpp
 +++ b/src/Game/Core/TimeCycle.cpp
-@@ -932,7 +932,74 @@
+@@ -932,7 +932,66 @@
      return Temp.m_fFarClip;
  }
  
