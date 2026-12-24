@@ -65,25 +65,30 @@ def fetch_sources() -> tuple[Path, Path, Path]:
 
 
 def apply_patch_stack(sa: Path) -> list[str]:
+    """Apply only the four Android-port patches; Rainbomizer is a source overlay."""
     patch_dir = ROOT / "patches/sa_modern"
-    # Patches 0001-0004 live in patches/sa_modern; 0005-0010 are
-    # in the repository root. Collect both locations, deduplicated.
-    # 0010 adds the generic-pedestrian randomizer and 0011 protects player/cutscene peds; their
-    # unified-diff context is independently checked by the audit workflow.
-    patch_candidates = list(patch_dir.glob("[0-9][0-9][0-9][0-9]-*.patch"))
-    patch_candidates += list(ROOT.glob("[0-9][0-9][0-9][0-9]-*.patch"))
-    patches = sorted({p.name: p for p in patch_candidates}.values(), key=lambda p: p.name)
-    required = [f"{i:04d}" for i in range(1, 11)]
+    patches = sorted(patch_dir.glob("[0-9][0-9][0-9][0-9]-*.patch"))
+    required = [f"{i:04d}" for i in range(1, 5)]
     found = [p.name[:4] for p in patches]
     missing = [n for n in required if n not in found]
     if missing:
-        raise RuntimeError("Patch stack incomplete; missing: " + ", ".join(missing))
+        raise RuntimeError("Android patch stack incomplete; missing: " + ", ".join(missing))
+    if len(patches) != 4:
+        raise RuntimeError(f"Expected exactly four Android-port patches, found {len(patches)}")
     applied: list[str] = []
     for patch in patches:
         run("git", "apply", "--check", str(patch), cwd=sa)
         run("git", "apply", str(patch), cwd=sa)
         applied.append(patch.name)
     return applied
+
+
+def apply_rainbomizer_overlay(sa: Path) -> list[str]:
+    """Install complete maintained source files without unified-diff patching."""
+    installer = ROOT / "scripts/install_rainbomizer_overlay.py"
+    run(sys.executable, installer, sa)
+    overlay = ROOT / "overlays/sa_modern"
+    return sorted(p.relative_to(overlay).as_posix() for p in overlay.rglob("*") if p.is_file())
 
 
 def prepare_vendored_ogg_vorbis(sa: Path) -> Path:
@@ -300,6 +305,8 @@ def main() -> int:
         raise RuntimeError("ANDROID_HOME or ANDROID_SDK_ROOT is not set")
     sa, sdl, openal = fetch_sources()
     patch_names = apply_patch_stack(sa)
+    overlay_names = apply_rainbomizer_overlay(sa)
+    patch_names += [f"overlay:{name}" for name in overlay_names]
     conan_compat = prepare_vendored_ogg_vorbis(sa)
     build = configure_and_build(sa, sdl, openal, conan_compat)
     apk = package_apk(build, patch_names)
