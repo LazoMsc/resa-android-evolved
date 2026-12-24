@@ -2,11 +2,11 @@ diff --git a/src/Game/Control/carctrl.cpp b/src/Game/Control/carctrl.cpp
 index cf629bf..d96e3fa 100644
 --- a/src/Game/Control/carctrl.cpp
 +++ b/src/Game/Control/carctrl.cpp
-@@ -9,7 +9,8 @@
+@@ -9,4 +9,8 @@
  #include <math.h>
- #include <vector>
- #include <cstdlib>
- #include "rainbomizer_android_config.hpp"
++#include <vector>
++#include <cstdlib>
++#include "rainbomizer_android_config.hpp"
 +#include "../ModelInfo/ModelInfo.h"
  #include "../Core/Debug.h"
  #include "../Maths/Vector2D.h"
