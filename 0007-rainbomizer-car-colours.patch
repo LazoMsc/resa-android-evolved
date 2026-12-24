@@ -7,6 +7,7 @@
  #include <rpmatfx.h>
  #include <ctype.h>
  #include <math.h>
+ #include <string.h>
 @@ -1725,43 +1725,54 @@
 -void CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc)
 -{
