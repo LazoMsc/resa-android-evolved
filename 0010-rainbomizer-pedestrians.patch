@@ -31,7 +31,7 @@ index 0000000..0000000 100644
 +
 +void CPed::SetModelIndex(uint32 index)
  {
-+    if (!IsPlayer())
++    if (!IsPlayer() && (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE))
 +        index = RainbomizerAndroidChoosePedModel(index);
 +
      m_nFlags.bIsVisible = true;
