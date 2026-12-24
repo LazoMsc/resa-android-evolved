@@ -1,6 +1,12 @@
 --- a/src/Game/ModelInfo/VehicleModelInfo.cpp
 +++ b/src/Game/ModelInfo/VehicleModelInfo.cpp
-@@ -1742,28 +1742,15 @@
+@@ -1,5 +1,6 @@
+ #include <new>
+ #include "VehicleModelInfo.h"
+ #include "ModelInfo.h"
+ #include "../Animation/AnimManager.h"
++#include "../Control/rainbomizer_android_config.hpp"
+@@ -1742,28 +1743,18 @@
          return;
      }
  
@@ -26,6 +32,14 @@
 -            }
 -        }
 -    }
++    if (!RainbomizerAndroid::GetConfig().vehicleColors) {
++        m_lastColUsed = (m_lastColUsed + inc) % m_numPossibleColours;
++        col1 = m_possibleColours[0][m_lastColUsed];
++        col2 = m_possibleColours[1][m_lastColUsed];
++        col3 = m_possibleColours[2][m_lastColUsed];
++        col4 = m_possibleColours[3][m_lastColUsed];
++        return;
++    }
 +    // Rainbomizer Android: choose each paint channel independently, matching
 +    // the original mod's RandomizeVehicleColour (0..126).  Keep the stock
 +    // black/pink cheat handling above intact.
