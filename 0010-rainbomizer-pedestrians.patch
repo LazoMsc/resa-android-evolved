@@ -2,7 +2,7 @@ diff --git a/src/Game/Peds/Ped.cpp b/src/Game/Peds/Ped.cpp
 index 0000000..0000000 100644
 --- a/src/Game/Peds/Ped.cpp
 +++ b/src/Game/Peds/Ped.cpp
-@@ -518,6 +518,36 @@
+@@ -518,6 +518,34 @@
 -void CPed::SetModelIndex(uint32 index)
 +// Rainbomizer Android: choose only already-loaded generic pedestrian models.
 +// Gang members and police keep their original groups in this first pass;
