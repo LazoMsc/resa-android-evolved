@@ -8,6 +8,9 @@ on:
       - 'patches/sa_modern/**'
       - 'overlays/sa_modern/**'
       - 'scripts/install_rainbomizer_overlay.py'
+      - 'tools/rainbomizer_asset_inspector.py'
+      - 'docs/ASSET_INSPECTOR.md'
+      - 'tests/test_asset_inspector.py'
       - '.github/workflows/audit-rainbomizer-patches.yml'
   push:
     branches: [main, rainbomizer-next-phase]
@@ -15,6 +18,9 @@ on:
       - 'patches/sa_modern/**'
       - 'overlays/sa_modern/**'
       - 'scripts/install_rainbomizer_overlay.py'
+      - 'tools/rainbomizer_asset_inspector.py'
+      - 'docs/ASSET_INSPECTOR.md'
+      - 'tests/test_asset_inspector.py'
       - '.github/workflows/audit-rainbomizer-patches.yml'
 
 permissions:
@@ -27,6 +33,11 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
+
+      - name: Validate Asset Inspector Python and tests
+        run: |
+          python3 -m py_compile tools/rainbomizer_asset_inspector.py
+          python3 -m unittest discover -s tests -p 'test_asset_inspector.py' -v
 
       - name: Fetch exact upstream source
         run: |
