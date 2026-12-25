@@ -3218,7 +3218,8 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool Generat
 {
     if (RainbomizerAndroid::GetConfig().randomPedWeapons && !IsPlayer() &&
         CharCreatedBy != MISSION_CHAR &&
-        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE)
+        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE &&
+        !DoWeHaveWeaponAvailable(weaponType))
         weaponType = RainbomizerAndroidChoosePedWeapon(m_nPedType, weaponType);
 
     // no test of the slot for -1, which Android's has
