@@ -271,3 +271,19 @@ After each meaningful action:
 - Build report: ABI `arm64-v8a`, min API 26, target API 36, NDK `28.2.13676358`, build-tools `36.0.0`, debug-signed. No GTA game data is included; the user must import legally owned game data separately.
 - Source audit run `51821303098` (#81) passed on preceding commit `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`; the final commit `42afbacc` contains CI/build tooling changes after that audit. Android compile/package succeeded on the final commit.
 - Status: APK generated and verified; **not yet device/runtime validated**. Next action is user installation and gameplay testing, especially traffic behaviour/streaming, NPC weapons/drops, visual palette and stability.
+
+### 2026-12-25 — Android Asset Inspector v0.1.0 added
+- User approved creating a local Android/Termux tool to inspect their own GTA San Andreas installation and produce metadata-only reports for Rainbomizer development.
+- Added `tools/rainbomizer_asset_inspector.py`:
+  - Recursively inventories file counts, sizes and extensions.
+  - Reads IMG VER2 directory records only (entry names, offsets, stored sizes and bounds checks); never extracts archive payloads.
+  - Best-effort parses IDE text sections for numeric IDs and model names.
+  - Reports common GTA SA data-file presence, largest files and per-archive model/texture/animation/collision counts.
+  - Writes JSON and CSV reports locally; no network, upload, hashes or absolute game path in report.
+- Added `docs/ASSET_INSPECTOR.md` with Termux setup, invocation, output locations, Android/data access caveat, limitations and privacy guidance.
+- Added `tests/test_asset_inspector.py` for IMG VER2 directory parsing, IDE ID parsing and path privacy.
+- Updated `.github/workflows/audit-rainbomizer-patches.yml` to run Python syntax validation and inspector unit tests, and to trigger when inspector/docs/tests change.
+- Commits: tool `bfb03c85867370571919374c71dd41885d3b7f0d`; docs `d299b7ec305c7ee8356ea8f63c36d010c6133aa0`; tests `3005cd49f68def0a24465b3e3d46d8225b5ce89b`; CI `9ce38df94917c66b20c90d67fc87c0145ab09845`.
+- Status: implementation committed to `rainbomizer-next-phase`; **CI validation is pending**. No APK is needed for this standalone Python tool. Device-side scan has not been run because the user has not yet supplied an accessible game-data directory.
+- Important limitation: version 0.1.0 indexes archive metadata and text IDE records; it does not decode DFF/TXD geometry/pixels, IFP animation content, audio or SCM bytecode, and cannot certify skeleton/model compatibility. Android may block Termux access to `Android/data`; if so, we must provide a SAF-capable front end or another authorized access route rather than asking the user to bypass protections.
+- Next: verify the audit workflow run, then guide the user to run the tool on the actual game-data folder and share only the generated reports after review.
