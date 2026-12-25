@@ -234,8 +234,10 @@ static void RainbomizerRandomizeVehicleColourTable()
         const float value =
             (185.0f + CGeneral::GetRandomNumberInRange(0, 71)) / 255.0f;
         const float chroma = value * saturation;
-        const float sector = hue / 60.0f;
-        const float x = chroma * (1.0f - ABS((int)(sector * 2.0f) % 2 - 1));
+        const float huePosition = (float)(hue % 120) / 60.0f;
+        const float x = chroma * (huePosition < 1.0f
+                                      ? huePosition
+                                      : 2.0f - huePosition);
         const float match = value - chroma;
         float red = 0.0f, green = 0.0f, blue = 0.0f;
 
