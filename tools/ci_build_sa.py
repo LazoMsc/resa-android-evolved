@@ -145,6 +145,8 @@ def configure_and_build(sa: Path, sdl: Path, openal: Path, conan_compat: Path) -
         "-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
         f"-DSA_MODERN={sa}", f"-DSDL2_SRC={sdl}", f"-DOPENAL_SRC={openal}",
         f"-DRESA_CONAN={conan_compat}",
+        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
         "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384",
         "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384",
@@ -160,6 +162,8 @@ def configure_and_build(sa: Path, sdl: Path, openal: Path, conan_compat: Path) -
         (build / "fallos.json").write_text(json.dumps({"exit_code": proc.returncode, "log_tail": tail},
                                                         ensure_ascii=False, indent=2), encoding="utf-8")
         raise subprocess.CalledProcessError(proc.returncode, cmd)
+    if shutil.which("ccache"):
+        run("ccache", "-s")
     return build
 
 
