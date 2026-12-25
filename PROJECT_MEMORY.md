@@ -2,11 +2,11 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-25 — CI efficiency improvements  
+**Last updated:** 2026-12-25 — Latest ARM64 build verified  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
-**Current status:** Source audit passed on the current PR head. Android ARM64 build is still in progress; no APK or device-test confirmation yet.
+**Current status:** Android ARM64 build succeeded on branch head `42afbacc3aeea62be61ac776c2ddee95bc05c613`; APK artifact downloaded and verified. Source audit passed on the immediately preceding CI commit `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`. Device/runtime testing remains pending.
 
 ---
 
@@ -125,14 +125,16 @@ Changes recorded on the branch:
 - Current PR-head pull_request runs were detected: Android ARM64 build run `51818749387` (run #40) and source audit run `51818749406` (run #66).
 - Source audit `51818749406`: completed successfully.
 - Android ARM64 build `51818749387`: still `in_progress` at the latest check; job `build-arm64`, step `Build engine and package APK` is running. SDK/NDK setup and earlier steps completed successfully.
-- No APK artifact is confirmed until a fresh build for the current NPC weapon/drop code finishes and artifact upload succeeds. The latest build run `51819008320` was cancelled.
+- Verified APK artifact: `rainbomizer-sa-android-arm64`, artifact ID `17862821539`, 6,358,665 bytes, created 2026-12-25, expires 2027-01-08. ZIP contains `reSA-sa-arm64-debug.apk` (15,525,651 bytes), `build-report.json`, and `SHA256SUMS.txt`.
+- APK SHA-256 verified locally against the included checksum: `f70a891ea48475cee60b728974d8c923af63fa8c8a34284ed13074f37a38b1f3`.
+- Build report confirms ABI `arm64-v8a`, min API 26, target API 36, NDK `28.2.13676358`, debug-signed package, and no bundled game data. This confirms compilation/package generation only; runtime gameplay and device compatibility still require testing.
 - Local clone/build attempt failed because the execution environment could not resolve github.com.
 - Therefore: **no new APK is confirmed for the latest branch changes**.
 
 ## 7. Immediate blocker / next action
 
-1. Monitor Android build run `51818749387` and retrieve its job logs if it fails.
-2. If it succeeds, inspect artifacts, verify APK metadata/hash, then ask user to test on device. Do not merge before review.
+1. User should install the verified APK on the Android device and test startup, traffic/streaming, NPC weapons/drops, colours and stability. Preserve existing game data and import legally owned GTA SA data separately.
+2. Record test observations and fix any runtime regressions before expanding gameplay hooks. Do not merge before review.
 3. If workflows do not run on future commits, use repository **Actions** on mobile:
    - Open `LazoMsc/resa-android-evolved`.
    - Tap **Actions**.
@@ -258,3 +260,14 @@ After each meaningful action:
 - Source-audit workflow run `51821303098` (#81) completed successfully on the updated workflow configuration. Patch application, overlay installation and integration-point checks all passed.
 - Android ARM64 build run `51821308132` (#55) started from commit `42afbacc3aeea62be61ac776c2ddee95bc05c613`. Checkout and Java/Python setup passed; host build-tool installation was still running at the last poll. Compiler cache restore, Android SDK/NDK setup, native build and artifact upload had not yet run.
 - No APK or compiler-cache hit is confirmed yet. The workflow implementation is pushed; build/cache/artifact behavior remains pending the run's completion.
+
+
+### 2026-12-25 — Latest ARM64 build succeeded and APK verified
+- Android ARM64 build run `51821308132` (#55) completed successfully on branch head `42afbacc3aeea62be61ac776c2ddee95bc05c613`.
+- Every required build step passed, including `Build engine and package APK` and `Upload APK artifact`. The compiler-diagnostics-on-failure and failure-artifact steps were skipped as expected.
+- Artifact `rainbomizer-sa-android-arm64` (ID `17862821539`) downloaded successfully. Archive size: 6,358,665 bytes; expires 2027-01-08.
+- Inspected archive contents: `reSA-sa-arm64-debug.apk` (15,525,651 bytes), `build-report.json`, `SHA256SUMS.txt`.
+- Verified APK SHA-256 against the packaged checksum: `f70a891ea48475cee60b728974d8c923af63fa8c8a34284ed13074f37a38b1f3`. File identification confirms it is an Android APK with `AndroidManifest.xml`.
+- Build report: ABI `arm64-v8a`, min API 26, target API 36, NDK `28.2.13676358`, build-tools `36.0.0`, debug-signed. No GTA game data is included; the user must import legally owned game data separately.
+- Source audit run `51821303098` (#81) passed on preceding commit `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`; the final commit `42afbacc` contains CI/build tooling changes after that audit. Android compile/package succeeded on the final commit.
+- Status: APK generated and verified; **not yet device/runtime validated**. Next action is user installation and gameplay testing, especially traffic behaviour/streaming, NPC weapons/drops, visual palette and stability.
