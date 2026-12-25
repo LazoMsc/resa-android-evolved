@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icono.png" width="180" alt="Icono de reSA Android Evolved"></p>
 
-# reSA — Android Evolved
+# reSA: Rainbomizer— Android Evolved
 
 Adaptación nativa en desarrollo de **Grand Theft Auto: San Andreas** (PC, 2005) a Android ARM64, basada en el trabajo de reconstrucción de la comunidad ([ReSA](https://github.com/pedrokilo/ReSA) y [GTA Reversed](https://github.com/gta-reversed/gta-reversed)). Sigue la línea de [re3 Android Evolved](https://github.com/codepdbh/re3-android-port-evolved) y [reVC Android Evolved](https://github.com/codepdbh/revc-android-port-evolved).
 
