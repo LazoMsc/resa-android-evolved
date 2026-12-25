@@ -24,6 +24,7 @@ EXPECTED = {
     "src/Game/Renderer/Coronas.cpp",
     "src/Game/Peds/Ped.cpp",
     "src/Game/Vehicles/cargen.cpp",
+    "src/Game/Control/pickups.cpp",
 }
 
 

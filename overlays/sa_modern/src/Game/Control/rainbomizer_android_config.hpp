@@ -21,11 +21,11 @@ struct Config {
     bool randomPeds, randomSpecialPeds, randomPedBehavior, randomPedWeapons, randomPedDrops, vehicleColors;
     bool missionVehicles, missionsRandom, missionItems;
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
-    bool fireColors, explosionColors, coronaColors, timecycleColors;
+    bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
     Config() : randomPeds(true), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
         missionVehicles(true), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
-        fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true) {}
+        fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
 };
 
 inline std::string Trim(const std::string& value) {
@@ -100,8 +100,9 @@ inline void LoadConfig(Config& cfg) {
             if (key == "firecolors") ApplyBool(key, value, cfg.fireColors);
             else if (key == "explosioncolors") ApplyBool(key, value, cfg.explosionColors);
             else if (key == "coronacolors") ApplyBool(key, value, cfg.coronaColors);
-        } else if (section == "world" && key == "timecyclecolors") {
-            ApplyBool(key, value, cfg.timecycleColors);
+        } else if (section == "world") {
+            if (key == "timecyclecolors") ApplyBool(key, value, cfg.timecycleColors);
+            else if (key == "randompickups") ApplyBool(key, value, cfg.randomPickups);
         } else if (section == "traffic") {
             if (key == "cars") ApplyBool(key, value, cfg.traffic.cars);
             else if (key == "bikes") ApplyBool(key, value, cfg.traffic.bikes);

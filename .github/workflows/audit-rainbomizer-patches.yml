@@ -94,5 +94,8 @@ jobs:
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseGeneratorVehicleModel' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
+          grep -q 'RainbomizerChoosePickupModel' upstream/sa_modern/src/Game/Control/pickups.cpp
+          grep -q 'GetConfig().randomPickups' upstream/sa_modern/src/Game/Control/pickups.cpp
+          grep -q 'randomPickups' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'ResaVehiculoNuevo' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
           echo "Rainbomizer overlay integration points verified."
