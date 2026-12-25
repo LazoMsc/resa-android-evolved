@@ -213,6 +213,48 @@ void CGame::InitAfterLostFocus()
         FrontEndMenuManager.m_field33 = true;
 }
 
+// Rainbomizer Android: rewrite all 128 entries of carcols.dat after the
+// stock table is loaded. Randomizing only the four colour IDs leaves the
+// original muted carcols palette intact, which was the main reason cars still
+// looked close to vanilla despite random IDs.
+static void RainbomizerRandomizeVehicleColourTable()
+{
+    if (!RainbomizerAndroid::GetConfig().vehicleColors)
+        return;
+
+    for (int32 i = 0; i < NUM_VEHICLE_COLOURS; ++i)
+    {
+        // Evenly distribute hue around the colour wheel; vary saturation and
+        // value per entry so the complete palette includes vivid neon-like
+        // colours as well as darker exotic shades.
+        const int32 hue = (i * 360 / NUM_VEHICLE_COLOURS +
+                           CGeneral::GetRandomNumberInRange(0, 24)) % 360;
+        const float saturation =
+            (210.0f + CGeneral::GetRandomNumberInRange(0, 46)) / 255.0f;
+        const float value =
+            (185.0f + CGeneral::GetRandomNumberInRange(0, 71)) / 255.0f;
+        const float chroma = value * saturation;
+        const float huePosition = (float)(hue % 120) / 60.0f;
+        const float x = chroma * (huePosition < 1.0f
+                                      ? huePosition
+                                      : 2.0f - huePosition);
+        const float match = value - chroma;
+        float red = 0.0f, green = 0.0f, blue = 0.0f;
+
+        if (hue < 60)      { red = chroma; green = x; }
+        else if (hue < 120){ red = x; green = chroma; }
+        else if (hue < 180){ green = chroma; blue = x; }
+        else if (hue < 240){ green = x; blue = chroma; }
+        else if (hue < 300){ red = x; blue = chroma; }
+        else               { red = chroma; blue = x; }
+
+        RwRGBA &colour = CVehicleModelInfo::GetVehicleColour(i);
+        colour.red = (uint8)((red + match) * 255.0f);
+        colour.green = (uint8)((green + match) * 255.0f);
+        colour.blue = (uint8)((blue + match) * 255.0f);
+    }
+}
+
 bool CGame::Initialise(const char *pDatFile)
 {
     Init1(pDatFile);
@@ -225,6 +267,9 @@ bool CGame::Initialise(const char *pDatFile)
     CColAccel::endCache();
 
     Init2(pDatFile);
+
+    // Randomize the actual carcols RGB table, not just its four palette IDs.
+    RainbomizerRandomizeVehicleColourTable();
 
     // Randomize the shared HUD palette after the game systems are initialized.
     if (RainbomizerAndroid::GetConfig().hudColors)
@@ -246,6 +291,9 @@ bool CGame::Initialise(const char *pDatFile)
 
 void CGame::ReInitGameObjectVariables()
 {
+    // A loaded save / new game starts with a fresh vehicle colour palette.
+    RainbomizerRandomizeVehicleColourTable();
+
     // Fix from SilentPatch (MIT, by Silent): a New Game (or a load) started from a game in progress keeps these from
     // that game, as nothing below sets them again: they're only set at the start (static initialisers, CCarCtrl::Init,
     // CGarages::Init) or by the scripts. So the girlfriends' "keep weapons after wasted/busted", free resprays and

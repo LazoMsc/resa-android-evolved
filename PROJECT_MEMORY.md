@@ -1,0 +1,243 @@
+# Rainbomizer Android — Project Memory & Operational Map
+
+> Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
+
+**Last updated:** 2026-12-25 — CI validation update  
+**Repository:** `LazoMsc/resa-android-evolved`  
+**Working branch:** `rainbomizer-next-phase`  
+**Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
+**Current status:** Source audit passed on the current PR head. Android ARM64 build is still in progress; no APK or device-test confirmation yet.
+
+---
+
+## 1. Project purpose and acceptance standard
+
+Adapt the original Rainbomizer experience to the Android GTA San Andreas project while preserving the original mod's chaotic, broad, unpredictable character. The goal is not a collection of superficial toggles: each feature must be connected to the actual game systems, work at the correct lifecycle moments, and be validated in-game.
+
+**User's operating constraints and preferences**
+- User works from an Android phone; instructions and publishing/testing steps must be mobile-friendly.
+- Continue autonomously through research and implementation until a real blocker or user action is required.
+- Avoid lengthy per-step diagnostics unless an actual error or decision needs the user's input.
+- Do not claim a feature works, a build compiled, or an APK was released without evidence.
+- Preserve user game data; builds do not include GTA game assets/data.
+- User wants this file updated after every meaningful action so future work resumes from the actual state.
+
+## 2. Repository and source architecture
+
+- Upstream base: `Almamu/sa_modern`
+- Pinned upstream source commit: `c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2`
+- Android build orchestrator: `tools/ci_build_sa.py`
+- Source overlay installer: `scripts/install_rainbomizer_overlay.py`
+- Overlay root: `overlays/sa_modern/`
+- CI workflows:
+  - `.github/workflows/build-rainbomizer-android.yml`
+  - `.github/workflows/audit-rainbomizer-patches.yml`
+- Previous overlay contained 9 source files, including Game, TimeCycle, HUD colours, vehicle model info, pedestrian, traffic and coronas code.
+- Android build is arm64-v8a; previous verified build used Android API 26 minimum and NDK 28.2.13676358.
+
+## 3. User gameplay feedback — requirements that must not be lost
+
+The first experimental build felt insufficiently chaotic. User specifically reported:
+- World/game looked less colourful than the previous build.
+- Visual bugs seemed fixed, but mission cutscenes were unchanged.
+- NPC dialogue and behaviour were unchanged.
+- Traffic did not show enough vehicle variety.
+- Wants exotic vehicle colours, including colours not normally seen.
+- Ground items/pickups were unchanged.
+- Mission vehicles were unchanged.
+- NPC drops and weapons were not randomized.
+- Map icons were unchanged.
+- CJ's appearance/skin did not change.
+- Randomization should also happen around loading screens, entering/exiting interiors/businesses and other transitions, not only at process startup.
+
+These are explicit acceptance requirements, not completed features.
+
+## 4. Current feature map
+
+Legend: **Implemented in source (unverified)** = code exists but has not passed the required build/game test. **Not implemented** = no verified implementation. **Verified** = build and test evidence exists.
+
+| System | Current state | Next validation / work |
+|---|---|---|
+| Vehicle RGB palette | Implemented in source (unverified): attempts to randomize all 128 RGB entries with vivid HSV colours | Compile; verify palette table initialization and in-game colours |
+| Sky/cloud/sun colours | Implemented in source (unverified): coherent saturated HSV palette; ambient/fog/water/exposure intentionally left alone | Compile; check field names/types and visual result across weather/time |
+| Ambient pedestrian models | Implemented in source (unverified): expands beyond civilian male/female to ambient ped types; excludes player and mission characters | Compile; test cops/gangs/roles, model compatibility and AI |
+| Cross-region traffic | Implemented in source (unverified): candidate pool considers eligible vehicle models 400–611 and asynchronously requests an unloaded candidate | Compile; test streaming, variety, memory pressure, no frozen/invisible vehicles |
+| Traffic vehicle behaviour | Requirement: spawned vehicles should behave like original traffic until player interaction, then become normal interactive vehicles | Not yet proven; test explicitly |
+| NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
+| NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
+| World pickups/items | Not implemented |
+| Mission/script vehicles | Not implemented |
+| CJ model/skin/clothing | Not implemented |
+| NPC behaviour/task randomization | Not implemented |
+| Mission/cutscene randomization | Not implemented |
+| NPC dialogue and audio | Not implemented |
+| Map/radar blips and icons | Not implemented |
+| Inventory/weapon icons | Not implemented |
+| Fire/explosion/light colour systems | Not implemented or not yet verified end-to-end |
+| Transition/fade/interior callbacks | Not implemented; required lifecycle work |
+| Configuration lifecycle | Current config is read at process startup; restart required for config changes. Event-driven randomization still needs proper callbacks. |
+
+## 5. Latest development branch changes (2026-12-25)
+
+Branch: `rainbomizer-next-phase`  
+Latest known PR head: `ad09c3d4c02401750f2940553f1e13d13703345f` (includes NPC weapon/drop changes and map update)  
+Draft PR: #1.
+
+Changes recorded on the branch:
+1. `overlays/sa_modern/src/Game/Core/Game.cpp`
+   - Adds `RainbomizerRandomizeVehicleColourTable()`.
+   - Intended to randomize all `NUM_VEHICLE_COLOURS` entries after stock vehicle-colour initialization and during game-object reinitialization.
+   - Uses vivid HSV values and writes RGB while preserving other colour fields.
+2. `overlays/sa_modern/src/Game/Core/TimeCycle.cpp`
+   - Adds HSV helper functions and coherent palettes for sky top/bottom, clouds, sun core and corona.
+   - Keeps ambient/fog/water/exposure values unchanged to reduce risk of washed-out or dark visuals.
+   - Palette seeded from game time/hour/weather.
+3. `overlays/sa_modern/src/Game/Peds/Ped.cpp`
+   - Expands ambient ped model randomization across ordinary ped types through `PEDTYPE_PROSTITUTE`.
+   - Excludes player and mission characters; keeps logical ped type.
+4. `overlays/sa_modern/src/Game/Control/carctrl.cpp`
+   - Considers eligible vehicle models across IDs 400–611, not only already-loaded models.
+   - Requests one unloaded candidate asynchronously with `CStreaming::RequestModel(requested, 0)`; chooses from loaded candidates.
+5. CI workflows were adjusted to run on relevant pull-request paths and include the feature branch.
+6. Audit workflow gained source-presence checks for the four areas above.
+
+**Important technical risks to inspect before trusting these changes**
+- Does `ReInitGameObjectVariables()` run before or after the stock colour table is loaded? Avoid randomizing before initialization or having the table overwritten afterward.
+- Confirm `NUM_VEHICLE_COLOURS`, `RwRGBA`, `CVehicleModelInfo::GetVehicleColour`, and random-number APIs match this source revision.
+- Confirm every referenced `CColourSet` field exists with compatible types.
+- Confirm `CharCreatedBy`, `MISSION_CHAR`, and ped enum bounds are valid and model replacement does not break group AI or special roles.
+- Confirm streaming APIs/includes are correct; repeated requests, memory pressure, and vehicles requested but not yet loaded need review.
+- Verify all changes against the pinned upstream source, not assumptions from another GTA SA fork.
+
+## 6. Build and release evidence
+
+### Last known verified build (baseline only)
+- GitHub Actions run: `51619258525`
+- Commit: `de0ec6daefcac8ca4bf3c82f6e1a47c2d6bba1a1`
+- Artifact: `rainbomizer-sa-android-arm64`
+- Previously extracted APK: `/mnt/data/reSA-sa-arm64-debug.apk`
+- Size: 15,525,651 bytes
+- SHA-256: `a7fa4b128a106808c9dc5a0464b7660e306ff7b211178085f72b4bc6a29772db`
+- arm64-v8a; min API 26; target API 36; debug-signed.
+- This is an earlier experimental baseline, not the latest feature branch and not a complete Rainbomizer port.
+
+### Current feature-branch CI status
+- Current PR-head pull_request runs were detected: Android ARM64 build run `51818749387` (run #40) and source audit run `51818749406` (run #66).
+- Source audit `51818749406`: completed successfully.
+- Android ARM64 build `51818749387`: still `in_progress` at the latest check; job `build-arm64`, step `Build engine and package APK` is running. SDK/NDK setup and earlier steps completed successfully.
+- No APK artifact is confirmed until a fresh build for the current NPC weapon/drop code finishes and artifact upload succeeds. The latest build run `51819008320` was cancelled.
+- Local clone/build attempt failed because the execution environment could not resolve github.com.
+- Therefore: **no new APK is confirmed for the latest branch changes**.
+
+## 7. Immediate blocker / next action
+
+1. Monitor Android build run `51818749387` and retrieve its job logs if it fails.
+2. If it succeeds, inspect artifacts, verify APK metadata/hash, then ask user to test on device. Do not merge before review.
+3. If workflows do not run on future commits, use repository **Actions** on mobile:
+   - Open `LazoMsc/resa-android-evolved`.
+   - Tap **Actions**.
+   - Select **Build Rainbomizer Android ARM64**.
+   - Tap **Run workflow**, choose branch `rainbomizer-next-phase`, and run.
+   - Also run the source-audit workflow if it did not run automatically.
+3. Share the run result or failed log. Retrieve logs, identify first actual compiler/audit error, patch, update this file, and repeat.
+4. Do not merge PR #1 until audit and Android build pass. Do not label a build playable until device testing confirms it.
+
+## 8. Work queue — suggested implementation order
+
+### Phase A — validate and stabilize existing changes
+- [ ] Trigger/check source audit and Android build on `rainbomizer-next-phase`.
+- [ ] Fix compile errors and update this file with exact commit/run evidence.
+- [ ] Test vivid vehicle colours and timecycle on device.
+- [ ] Test cross-region traffic variety and streaming stability.
+- [ ] Test ambient ped roles/models and ensure no mission/special ped corruption.
+- [ ] Confirm vehicle traffic interaction/AI requirements.
+
+### Phase B — core world randomization
+- [ ] NPC weapons/loadouts.
+- [ ] NPC death drops and weapon pickups.
+- [ ] Randomized world pickups/items.
+- [ ] Broader traffic and vehicle colour behaviour.
+- [ ] Fire, explosion, lights, corona and other colour systems.
+- [ ] NPC behaviour/task variation, with safety filters for mission-critical actors.
+
+### Phase C — mission and player systems
+- [ ] Mission/script vehicle randomization.
+- [ ] CJ model/skin/clothing randomization.
+- [ ] Mission and cutscene randomization.
+- [ ] Dialogue/audio randomization where technically and legally feasible.
+- [ ] Map/radar blips and inventory/weapon icon randomization.
+
+### Phase D — lifecycle and polish
+- [ ] Identify actual fade, loading, interior/business enter/exit and world-transition hooks.
+- [ ] Trigger only the relevant randomization at safe transition points; avoid changing mission-critical state mid-action.
+- [ ] Test save/load, new game, mission transitions, interiors, death/restart and long play sessions.
+- [ ] Performance, streaming, crash and compatibility checks.
+- [ ] Release notes and verified APK artifact.
+
+## 9. Operating protocol — mandatory before and after every action
+
+Before each action:
+1. Read this file and inspect the current repository/branch/PR state.
+2. Confirm the current branch head and whether unreviewed changes exist.
+3. Identify dependencies, affected systems, lifecycle timing and possible regressions.
+4. Define what evidence will count as success (source audit, compiler, runtime/device test).
+5. Prefer small, reviewable changes; do not overwrite user changes or merge unvalidated work.
+
+After each meaningful action:
+1. Update this file in the same branch/PR with the action, files/systems changed, commit SHA, and result.
+2. Separate **verified**, **implemented but unverified**, **failed**, and **blocked** states.
+3. Record exact CI run IDs, artifact names/hashes and device test observations when available.
+4. Update the immediate next action and unresolved risks.
+5. Never erase previous important findings; append a dated log entry and update the current-state sections.
+
+## 10. Activity log
+
+### 2026-12-25 — Initial persistent project map
+- Created this project memory document on `rainbomizer-next-phase`.
+- Captured user acceptance feedback, architecture, branch changes, risks, build evidence, CI blocker, work queue and mandatory update protocol.
+- Repository visibility was checked and found to be **public**. The connected GitHub tools available in this session expose repository reading and file/PR writes but no repository-visibility administration action; visibility has not been changed. User action in GitHub repository settings is required unless an authorized admin workflow becomes available.
+- Status remains: feature-branch code is uncompiled/unverified; no new APK.
+
+
+### 2026-12-25 — CI started and source review performed
+- Re-read this map and confirmed PR #1 remains open and draft; the PR head is now `7c158ec9439a6bfbc49412d8bc0cb83566e069b2`, which includes the map file.
+- GitHub Actions started automatically for the PR head: build run `51818749387` (#40) and audit run `51818749406` (#66).
+- Audit run `51818749406` completed with conclusion `success`.
+- Build run `51818749387` was still running at the last poll. The job completed checkout, Java/Python setup, host build tools, Android SDK/NDK and pinned package installation; native build/package step remained in progress.
+- Reviewed the branch source for Game.cpp, TimeCycle.cpp, Ped.cpp and carctrl.cpp. No source edits made during this review. Risks remain as documented (especially model/role effects and streaming behaviour); build and in-game tests are still required.
+- Next action: wait for build conclusion; if failure, inspect logs and fix the first real compiler/build error; if success, inspect artifact and metadata before requesting device testing.
+
+
+### 2026-12-25 — Rechecked latest PR and CI after user gameplay feedback
+- Re-read this map before continuing.
+- Confirmed PR #1 is still open and draft; latest PR head is `28fd9bfede81fc24cfaf9076686551b1d1db0926` (10 commits, 7 changed files). Repository remains public; visibility has not been changed.
+- Corrected the earlier CI interpretation: build run `51818749387` (#40) was **cancelled**, not completed successfully or failed. Its native build step was cancelled; it produced no validated APK.
+- Current-head workflow discovery shows source audit run `51819008343` (#67) completed with **success**, and a fresh Android ARM64 build run `51819008320` (#41) is **in_progress**.
+- Latest build job `160201427656`: setup, checkout, Java/Python, host tools, Android SDK/NDK and pinned packages all succeeded; `Build engine and package APK` is still running; artifact upload is pending.
+- No new APK exists as verified evidence yet. Do not present the cancelled run as the latest build result.
+- User reiterated that the next build must represent a significant gameplay advance, not another mostly visual-only iteration. Prioritize player-visible world/gameplay systems after current build validation: NPC loadouts and drops, world pickup randomization, traffic variety/behaviour stability, and mission/player systems where safe. Do not claim these are implemented until source changes, compile and tests prove them.
+- Next action: monitor run `51819008320`; in parallel, inspect the pinned source architecture for safe integration points for NPC weapon/loadout and pickup randomization before editing. Update this map with concrete source paths and evidence.
+
+
+### 2026-12-25 — NPC weapon randomization and death drops added
+- User requested a substantial next iteration; re-read project map and inspected the pinned upstream `sa_modern` source at `c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2`.
+- Confirmed the previous Android ARM64 build run `51819008320` (#41) was cancelled during `Build engine and package APK`; no APK was produced.
+- Added to `overlays/sa_modern/src/Game/Peds/Ped.cpp`:
+  - Ambient NPC weapon selection now randomizes normal firearm assignments using role-weighted pools for cops, gangs/criminals/dealers, and other ambient ped types.
+  - Player and `MISSION_CHAR` peds are excluded; the hook only changes valid firearm assignments and avoids re-randomizing an already-owned weapon when ammo is granted.
+  - On the first transition into a death state, an ambient NPC has a 65% chance to drop its currently equipped firearm as a normal temporary weapon pickup. Player and mission peds are excluded. The old-state guard prevents duplicate drops when the ped transitions from `PED_DIE` to `PED_DEAD`.
+  - Uses the engine's existing `CPickups::GenerateNewOne_WeaponType` path, not a custom pickup implementation.
+- Added config toggles `randomPedWeapons` and `randomPedDrops` (enabled by default) in `overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp`, parsed from the `[general]` section as `randompedweapons` and `randompeddrops`.
+- Updated `.github/workflows/audit-rainbomizer-patches.yml` to assert the new hooks and config flags are present.
+- Source audit run `51820091934` (#72) completed with **success** after the new weapon/drop implementation and config were committed.
+- Final source tweak commit: `13ead1005522469d046e31940d87332ee89c2082`. PR #1 remains open and draft; current head is this commit.
+- **Implemented but not yet compiled or runtime-tested:** NPC weapon randomization and death drops. Audit success verifies integration markers and overlay application only; it does not prove C++ compilation or in-game behavior.
+- A fresh Android build run was not found for commit `13ead1005522469d046e31940d87332ee89c2082`. The GitHub connector available here exposes workflow reads and reruns but no workflow-dispatch action; do not claim a fresh APK exists. If no automatic PR run appears, user may need to start the workflow manually from Actions on GitHub.
+- Next: obtain a fresh ARM64 compile result; fix compile errors before adding more gameplay hooks. Then implement world pickup randomization and expand weapon drops to appropriate inventory rules only after stability is proven. Preserve the requirement to verify aircraft/traffic behaviour on device.
+### 2026-12-25 — First Android compile failure diagnosed and corrected
+- Checked Android ARM64 run `51820235524` (#50) for PR head `711b9f3d8703e7797e6372f314db28f5b6d1632f`: **failed** during native compilation. Source audit run `51820235515` (#77) completed successfully.
+- Downloaded and inspected diagnostics artifact `rainbomizer-sa-android-arm64` (artifact ID `17862241425`). Failure: six compile errors in `TimeCycle.cpp`; `RainbomizerSetSkyColour` accepted `int&` outputs, but sky/cloud/sun colour fields are `uint16`.
+- Corrected helper output parameters and assignments to `uint16` in `overlays/sa_modern/src/Game/Core/TimeCycle.cpp`.
+- Fix commit: `a06ac91f80e845ede8d6de66132878671410965e`.
+- This targeted compile fix is not yet validated. The next push-triggered Android build must confirm whether further errors remain. No APK is confirmed from run #50; its artifact contains diagnostics only.
+- Next action: inspect push-triggered Android build and audit runs for commit `a06ac91f80e845ede8d6de66132878671410965e`; if build fails, inspect the next compiler error and continue fixing.

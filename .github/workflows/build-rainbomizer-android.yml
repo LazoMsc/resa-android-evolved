@@ -13,7 +13,7 @@ on:
       - 'tools/ci_build_sa.py'
       - '.github/workflows/build-rainbomizer-android.yml'
   push:
-    branches: [main]
+    branches: [main, rainbomizer-next-phase]
     paths:
       - 'patches/sa_modern/**'
       - 'overlays/sa_modern/**'

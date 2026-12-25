@@ -1803,10 +1803,17 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             if (cfg.forcedVehicleId >= 400 && cfg.forcedVehicleId <= 611 &&
                 CStreaming::HasModelLoaded(cfg.forcedVehicleId))
                 return cfg.forcedVehicleId;
+            // Build the pool from every vehicle in the game, not only the
+            // models currently streamed for this region. Request one random
+            // candidate asynchronously each time traffic is generated; this
+            // gradually brings vehicles from other cities into the pool
+            // without synchronously loading hundreds of models or stalling
+            // the traffic creation path.
             std::vector<int32> candidates;
+            std::vector<int32> loadedCandidates;
             candidates.reserve(212);
+            loadedCandidates.reserve(64);
             for (int32 model = 400; model <= 611; ++model) {
-                if (!CStreaming::HasModelLoaded(model)) continue;
                 bool allowed = false;
                 if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model)) allowed = cfg.aircraft;
                 else if (CModelInfo::IsBoatModel(model)) allowed = cfg.boats;
@@ -1815,10 +1822,18 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
                 else if (CModelInfo::IsTrailerModel(model)) allowed = cfg.trailers;
                 else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
                          CModelInfo::IsMonsterTruckModel(model)) allowed = cfg.cars;
-                if (allowed) candidates.push_back(model);
+                if (!allowed) continue;
+                candidates.push_back(model);
+                if (CStreaming::HasModelLoaded(model))
+                    loadedCandidates.push_back(model);
             }
-            if (!candidates.empty())
-                return candidates[std::rand() % candidates.size()];
+            if (!candidates.empty()) {
+                const int32 requested = candidates[std::rand() % candidates.size()];
+                if (!CStreaming::HasModelLoaded(requested))
+                    CStreaming::RequestModel(requested, 0);
+            }
+            if (!loadedCandidates.empty())
+                return loadedCandidates[std::rand() % loadedCandidates.size()];
         }
         return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
     }

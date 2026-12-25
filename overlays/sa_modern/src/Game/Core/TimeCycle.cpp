@@ -933,9 +933,10 @@ float CTimeCycle::FindFarClipForCoors(CVector Coors)
 }
 #include "../Control/rainbomizer_android_config.hpp"
 
-// Rainbomizer Android: keep one palette per in-game hour/weather pair.  The
-// original PC plugin replaces the timecycle parser through fixed executable
-// addresses; this port operates on the engine's already-interpolated colour set.
+// Rainbomizer Android: generate a vivid, coherent palette for each in-game
+// hour/weather combination. Keep the engine's ambient, fog, water and exposure
+// values intact: changing those without the stock timecycle bounds caused the
+// washed-out / overly dark result reported during device testing.
 static unsigned int RainbomizerTimeCycleNext(unsigned int &state)
 {
     state ^= state << 13;
@@ -949,44 +950,89 @@ static unsigned int RainbomizerTimeCycleRange(unsigned int &state, unsigned int 
     return maxValue ? RainbomizerTimeCycleNext(state) % (maxValue + 1) : 0;
 }
 
+// Integer HSV conversion avoids extra runtime dependencies in this C++98 unit.
+static void RainbomizerHSV(unsigned int hue, unsigned int saturation,
+                           unsigned int value, unsigned int &red,
+                           unsigned int &green, unsigned int &blue)
+{
+    hue %= 360;
+    const unsigned int region = hue / 60;
+    const unsigned int fraction = (hue % 60) * 255 / 60;
+    const unsigned int p = value * (255 - saturation) / 255;
+    const unsigned int q = value * (255 - saturation * fraction / 255) / 255;
+    const unsigned int t = value * (255 - saturation * (255 - fraction) / 255) / 255;
+
+    switch (region) {
+    case 0: red = value; green = t; blue = p; break;
+    case 1: red = q; green = value; blue = p; break;
+    case 2: red = p; green = value; blue = t; break;
+    case 3: red = p; green = q; blue = value; break;
+    case 4: red = t; green = p; blue = value; break;
+    default: red = value; green = p; blue = q; break;
+    }
+}
+
+static void RainbomizerSetSkyColour(unsigned int hue, unsigned int saturation,
+                                    unsigned int value, uint16 &red, uint16 &green,
+                                    uint16 &blue)
+{
+    unsigned int r, g, b;
+    RainbomizerHSV(hue, saturation, value, r, g, b);
+    red = (uint16)r;
+    green = (uint16)g;
+    blue = (uint16)b;
+}
+
 static void RainbomizerRandomizeCurrentTimeCycle(CColourSet &colours)
 {
-    // Configuration is read once at startup; edits require a restart.
     if (!RainbomizerAndroid::GetConfig().timecycleColors)
         return;
 
-    unsigned int seed = 0x52424D5u;
+    // One seed per process, then a stable but different palette for each
+    // hour/weather pair. A fade into a new scene naturally recalculates it.
+    static unsigned int sessionSeed =
+        (unsigned int)CTimer::GetCurrentTimeInMilleseconds() ^ 0x52424D5u;
+    unsigned int seed = sessionSeed;
     seed ^= (unsigned int)(CClock::GetGameClockHours() & 23) * 0x9E3779B9u;
     seed ^= (unsigned int)(CWeather::OldWeatherType & 0xFF) << 8;
     seed ^= (unsigned int)(CWeather::NewWeatherType & 0xFF) << 16;
     if (!seed)
         seed = 1;
 
-    // Keep engine-calculated ambient lighting intact; unconstrained random
-    // values can overexpose cutscenes and invalidate material lighting.
+    // Strong chroma is intentional: the previous independent RGB ranges
+    // frequently produced grey/brown skies. Related hues keep the horizon
+    // visually coherent while still making each session unpredictable.
+    const unsigned int skyHue = RainbomizerTimeCycleRange(seed, 359);
+    const unsigned int skySaturation = 190 + RainbomizerTimeCycleRange(seed, 65);
+    const unsigned int topValue = 205 + RainbomizerTimeCycleRange(seed, 50);
+    const unsigned int bottomValue = 155 + RainbomizerTimeCycleRange(seed, 70);
+    RainbomizerSetSkyColour(skyHue, skySaturation, topValue,
+                            colours.m_nSkyTopRed, colours.m_nSkyTopGreen,
+                            colours.m_nSkyTopBlue);
+    RainbomizerSetSkyColour(skyHue + 18, skySaturation,
+                            bottomValue, colours.m_nSkyBottomRed,
+                            colours.m_nSkyBottomGreen,
+                            colours.m_nSkyBottomBlue);
 
-    colours.m_nSkyTopRed = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSkyTopGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSkyTopBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSkyBottomRed = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSkyBottomGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSkyBottomBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nSunCoreRed = RainbomizerTimeCycleRange(seed, 255);
-    colours.m_nSunCoreGreen = RainbomizerTimeCycleRange(seed, 255);
-    colours.m_nSunCoreBlue = RainbomizerTimeCycleRange(seed, 255);
-    colours.m_nSunCoronaRed = RainbomizerTimeCycleRange(seed, 255);
-    colours.m_nSunCoronaGreen = RainbomizerTimeCycleRange(seed, 255);
-    colours.m_nSunCoronaBlue = RainbomizerTimeCycleRange(seed, 255);
+    const unsigned int cloudHue = skyHue + 35 + RainbomizerTimeCycleRange(seed, 45);
+    const unsigned int cloudSaturation = 170 + RainbomizerTimeCycleRange(seed, 85);
+    const unsigned int cloudValue = 165 + RainbomizerTimeCycleRange(seed, 70);
+    RainbomizerSetSkyColour(cloudHue, cloudSaturation, cloudValue,
+                            colours.m_nLowCloudsRed, colours.m_nLowCloudsGreen,
+                            colours.m_nLowCloudsBlue);
+    RainbomizerSetSkyColour(cloudHue + 12, cloudSaturation,
+                            cloudValue - 12, colours.m_nFluffyCloudsBottomRed,
+                            colours.m_nFluffyCloudsBottomGreen,
+                            colours.m_nFluffyCloudsBottomBlue);
 
-    colours.m_nLowCloudsRed = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nLowCloudsGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nLowCloudsBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nFluffyCloudsBottomRed = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nFluffyCloudsBottomGreen = 64 + RainbomizerTimeCycleRange(seed, 159);
-    colours.m_nFluffyCloudsBottomBlue = 64 + RainbomizerTimeCycleRange(seed, 159);
-
-    // Preserve original fog, draw distance and water parameters until safe
-    // per-weather bounds have been measured from the stock timecycle data.
+    const unsigned int sunHue = skyHue + 25 + RainbomizerTimeCycleRange(seed, 35);
+    const unsigned int sunSaturation = 125 + RainbomizerTimeCycleRange(seed, 130);
+    RainbomizerSetSkyColour(sunHue, sunSaturation, 255,
+                            colours.m_nSunCoreRed, colours.m_nSunCoreGreen,
+                            colours.m_nSunCoreBlue);
+    RainbomizerSetSkyColour(sunHue + 8, sunSaturation, 235,
+                            colours.m_nSunCoronaRed, colours.m_nSunCoronaGreen,
+                            colours.m_nSunCoronaBlue);
 }
 
 void CTimeCycle::Update()
