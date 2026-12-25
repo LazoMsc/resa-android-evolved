@@ -217,3 +217,20 @@ After each meaningful action:
 - No new APK exists as verified evidence yet. Do not present the cancelled run as the latest build result.
 - User reiterated that the next build must represent a significant gameplay advance, not another mostly visual-only iteration. Prioritize player-visible world/gameplay systems after current build validation: NPC loadouts and drops, world pickup randomization, traffic variety/behaviour stability, and mission/player systems where safe. Do not claim these are implemented until source changes, compile and tests prove them.
 - Next action: monitor run `51819008320`; in parallel, inspect the pinned source architecture for safe integration points for NPC weapon/loadout and pickup randomization before editing. Update this map with concrete source paths and evidence.
+
+
+### 2026-12-25 — NPC weapon randomization and death drops added
+- User requested a substantial next iteration; re-read project map and inspected the pinned upstream `sa_modern` source at `c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2`.
+- Confirmed the previous Android ARM64 build run `51819008320` (#41) was cancelled during `Build engine and package APK`; no APK was produced.
+- Added to `overlays/sa_modern/src/Game/Peds/Ped.cpp`:
+  - Ambient NPC weapon selection now randomizes normal firearm assignments using role-weighted pools for cops, gangs/criminals/dealers, and other ambient ped types.
+  - Player and `MISSION_CHAR` peds are excluded; the hook only changes valid firearm assignments and avoids re-randomizing an already-owned weapon when ammo is granted.
+  - On the first transition into a death state, an ambient NPC has a 65% chance to drop its currently equipped firearm as a normal temporary weapon pickup. Player and mission peds are excluded. The old-state guard prevents duplicate drops when the ped transitions from `PED_DIE` to `PED_DEAD`.
+  - Uses the engine's existing `CPickups::GenerateNewOne_WeaponType` path, not a custom pickup implementation.
+- Added config toggles `randomPedWeapons` and `randomPedDrops` (enabled by default) in `overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp`, parsed from the `[general]` section as `randompedweapons` and `randompeddrops`.
+- Updated `.github/workflows/audit-rainbomizer-patches.yml` to assert the new hooks and config flags are present.
+- Source audit run `51820091934` (#72) completed with **success** after the new weapon/drop implementation and config were committed.
+- Final source tweak commit: `13ead1005522469d046e31940d87332ee89c2082`. PR #1 remains open and draft; current head is this commit.
+- **Implemented but not yet compiled or runtime-tested:** NPC weapon randomization and death drops. Audit success verifies integration markers and overlay application only; it does not prove C++ compilation or in-game behavior.
+- A fresh Android build run was not found for commit `13ead1005522469d046e31940d87332ee89c2082`. The GitHub connector available here exposes workflow reads and reruns but no workflow-dispatch action; do not claim a fresh APK exists. If no automatic PR run appears, user may need to start the workflow manually from Actions on GitHub.
+- Next: obtain a fresh ARM64 compile result; fix compile errors before adding more gameplay hooks. Then implement world pickup randomization and expand weapon drops to appropriate inventory rules only after stability is proven. Preserve the requirement to verify aircraft/traffic behaviour on device.
