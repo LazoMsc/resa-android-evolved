@@ -2,11 +2,11 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-25  
+**Last updated:** 2026-12-25 — CI validation update  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
-**Current status:** In progress; latest feature-branch changes have NOT been confirmed by Android CI or device testing.
+**Current status:** Source audit passed on the current PR head. Android ARM64 build is still in progress; no APK or device-test confirmation yet.
 
 ---
 
@@ -80,7 +80,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 ## 5. Latest development branch changes (2026-12-25)
 
 Branch: `rainbomizer-next-phase`  
-Latest known branch head: `b23ca882e50d669c0b48b464f55290b944f4b1c1`  
+Latest known PR head: `7c158ec9439a6bfbc49412d8bc0cb83566e069b2` (includes this project map)  
 Draft PR: #1.
 
 Changes recorded on the branch:
@@ -122,15 +122,18 @@ Changes recorded on the branch:
 - This is an earlier experimental baseline, not the latest feature branch and not a complete Rainbomizer port.
 
 ### Current feature-branch CI status
-- Workflow run lookups previously returned no runs for the feature-branch commits.
-- No successful build/audit result was available at the last check.
+- Current PR-head pull_request runs were detected: Android ARM64 build run `51818749387` (run #40) and source audit run `51818749406` (run #66).
+- Source audit `51818749406`: completed successfully.
+- Android ARM64 build `51818749387`: still `in_progress` at the latest check; job `build-arm64`, step `Build engine and package APK` is running. SDK/NDK setup and earlier steps completed successfully.
+- No APK artifact is confirmed until the build finishes and artifact upload succeeds.
 - Local clone/build attempt failed because the execution environment could not resolve github.com.
 - Therefore: **no new APK is confirmed for the latest branch changes**.
 
 ## 7. Immediate blocker / next action
 
-1. User needs to open PR #1 and check the **Checks** tab.
-2. If workflows did not start, use repository **Actions** on mobile:
+1. Monitor Android build run `51818749387` and retrieve its job logs if it fails.
+2. If it succeeds, inspect artifacts, verify APK metadata/hash, then ask user to test on device. Do not merge before review.
+3. If workflows do not run on future commits, use repository **Actions** on mobile:
    - Open `LazoMsc/resa-android-evolved`.
    - Tap **Actions**.
    - Select **Build Rainbomizer Android ARM64**.
@@ -194,3 +197,12 @@ After each meaningful action:
 - Captured user acceptance feedback, architecture, branch changes, risks, build evidence, CI blocker, work queue and mandatory update protocol.
 - Repository visibility was checked and found to be **public**. The connected GitHub tools available in this session expose repository reading and file/PR writes but no repository-visibility administration action; visibility has not been changed. User action in GitHub repository settings is required unless an authorized admin workflow becomes available.
 - Status remains: feature-branch code is uncompiled/unverified; no new APK.
+
+
+### 2026-12-25 — CI started and source review performed
+- Re-read this map and confirmed PR #1 remains open and draft; the PR head is now `7c158ec9439a6bfbc49412d8bc0cb83566e069b2`, which includes the map file.
+- GitHub Actions started automatically for the PR head: build run `51818749387` (#40) and audit run `51818749406` (#66).
+- Audit run `51818749406` completed with conclusion `success`.
+- Build run `51818749387` was still running at the last poll. The job completed checkout, Java/Python setup, host build tools, Android SDK/NDK and pinned package installation; native build/package step remained in progress.
+- Reviewed the branch source for Game.cpp, TimeCycle.cpp, Ped.cpp and carctrl.cpp. No source edits made during this review. Risks remain as documented (especially model/role effects and streaming behaviour); build and in-game tests are still required.
+- Next action: wait for build conclusion; if failure, inspect logs and fix the first real compiler/build error; if success, inspect artifact and metadata before requesting device testing.
