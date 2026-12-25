@@ -287,3 +287,9 @@ After each meaningful action:
 - Status: implementation committed to `rainbomizer-next-phase`; **CI validation is pending**. No APK is needed for this standalone Python tool. Device-side scan has not been run because the user has not yet supplied an accessible game-data directory.
 - Important limitation: version 0.1.0 indexes archive metadata and text IDE records; it does not decode DFF/TXD geometry/pixels, IFP animation content, audio or SCM bytecode, and cannot certify skeleton/model compatibility. Android may block Termux access to `Android/data`; if so, we must provide a SAF-capable front end or another authorized access route rather than asking the user to bypass protections.
 - Next: verify the audit workflow run, then guide the user to run the tool on the actual game-data folder and share only the generated reports after review.
+
+### 2026-12-25 — Asset Inspector CI validation passed
+- Audit workflow run `51825657582` (#82) on commit `9ce38df94917c66b20c90d67fc87c0145ab09845` completed successfully.
+- The new Python syntax check and all three Asset Inspector unit tests passed; the existing upstream patch application, overlay installation and source integration checks also passed.
+- This validates the script's basic parser/report logic in CI, not access to the user's Android game directory or complete compatibility with every Android distribution of GTA SA.
+- Current feature branch includes the inspector and documentation; next action is user-side Termux execution against the actual local game data. If Android blocks access to the package's Android/data folder, implement a SAF-capable Android front end rather than asking for original game files to be uploaded.
