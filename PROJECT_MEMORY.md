@@ -252,3 +252,9 @@ After each meaningful action:
 - Commits: `32635ee083da64f562471bd6afe6b945e2261329`, `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`, `42afbacc3aeea62be61ac776c2ddee95bc05c613`.
 - Status: changes pushed to `rainbomizer-next-phase`; CI execution is required to validate YAML, cache behavior, compiler-launcher integration and artifact conditions. No new APK is claimed at this stage.
 - Next: inspect the newest build and audit runs; fix any workflow or build errors before considering this automation complete.
+
+
+### 2026-12-25 — CI workflow validation started
+- Source-audit workflow run `51821303098` (#81) completed successfully on the updated workflow configuration. Patch application, overlay installation and integration-point checks all passed.
+- Android ARM64 build run `51821308132` (#55) started from commit `42afbacc3aeea62be61ac776c2ddee95bc05c613`. Checkout and Java/Python setup passed; host build-tool installation was still running at the last poll. Compiler cache restore, Android SDK/NDK setup, native build and artifact upload had not yet run.
+- No APK or compiler-cache hit is confirmed yet. The workflow implementation is pushed; build/cache/artifact behavior remains pending the run's completion.
