@@ -2,11 +2,11 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-25 — Latest ARM64 build verified  
+**Last updated:** 2026-12-25 — Mission/script vehicle randomization built and verified  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
-**Current status:** Android ARM64 build succeeded on branch head `42afbacc3aeea62be61ac776c2ddee95bc05c613`; APK artifact downloaded and verified. Source audit passed on the immediately preceding CI commit `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`. Device/runtime testing remains pending.
+**Current status:** Source audit (`51862048662`) and Android ARM64 build (`51862048675`) both succeeded on commit `41fd6f190aa1b29b0f8984a439fb2555aade5641` (includes mission/script vehicle & car-generator randomization, 10 overlay files); APK artifact `17878172823` downloaded and SHA-256 verified. Device/runtime testing remains pending.
 
 ---
 
@@ -66,7 +66,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
 | NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
 | World pickups/items | Not implemented |
-| Mission/script vehicles | Implemented in source (unverified): chaotic cross-category randomization for `CCarCtrl::CreateCarForScript` (`COMMAND_CREATE_CAR`) and session-seeded randomization for fixed `CCarGenerator::DoInternalProcessing` generators; controlled by `MissionVehicles`, skips trains/trailers, keeps boats separate, streams unloaded models asynchronously and only spawns loaded models | Compile via CI; test missions, safehouse/map parked vehicles, boats, streaming and collision safety on device |
+| Mission/script vehicles | Compiled & packaged (pending device test): chaotic cross-category randomization for `CCarCtrl::CreateCarForScript` (`COMMAND_CREATE_CAR`) and session-seeded randomization for fixed `CCarGenerator::DoInternalProcessing` generators; controlled by `MissionVehicles`, skips trains/trailers, keeps boats separate, streams unloaded models asynchronously and only spawns loaded models | Test missions, safehouse/map parked vehicles, boats, streaming and collision safety on device (build `51862048675`) |
 | CJ model/skin/clothing | Not implemented |
 | NPC behaviour/task randomization | Not implemented |
 | Mission/cutscene randomization | Not implemented |
@@ -304,4 +304,19 @@ After each meaningful action:
   - `.github/workflows/audit-rainbomizer-patches.yml`: added grep assertions for `RainbomizerChooseScriptVehicleModel`, `RainbomizerChooseGeneratorVehicleModel`, and `GetConfig().missionVehicles`.
   - `rainbomizer.ini.example`: updated wired-switches comment to include `RandomPedWeapons`, `RandomPedDrops`, and `MissionVehicles`.
 - Status: **implemented in source (unverified on CI/device)**. Next action: push to `rainbomizer-next-phase`, monitor source audit and Android ARM64 build workflows, fix any compiler/audit error if one occurs, and then validate on device (mission vehicles, boats, parked safehouse cars, streaming and collision safety).
+
+### 2026-12-25 — Mission/script vehicle CI audit and Android ARM64 build passed
+- Created project `resa-android-evolved`, attached `LazoMsc/resa-android-evolved`, and pushed commit `41fd6f190aa1b29b0f8984a439fb2555aade5641` to `rainbomizer-next-phase` (PR #1).
+- **Source audit run `51862048662`**: **success** (17s) — Asset Inspector checks/tests, Android-port patches (0001–0004), 10-file overlay install, and all integration assertions passed (including `RainbomizerChooseScriptVehicleModel`, `RainbomizerChooseGeneratorVehicleModel`, and `GetConfig().missionVehicles`).
+- **Android ARM64 build run `51862048675`**: **success** (4m19s) — native build, 16 KB ELF alignment, and APK packaging succeeded with zero errors.
+- Artifact `rainbomizer-sa-android-arm64` (ID `17878172823`, 6,362,863 bytes, expires `2027-01-08T23:12:46Z`) downloaded and verified:
+  - APK: `reSA-sa-arm64-debug.apk` (15,525,651 bytes)
+  - SHA-256 (verified against `SHA256SUMS.txt`): `0f7c975584c9f44145a4caa847e3176cecf4bc12b379ecd5633ac7cab7792720`
+  - ABI `arm64-v8a`, min API 26, target API 36, NDK `28.2.13676358`, build-tools `36.0.0`, debug-signed, `contains_game_data: false`.
+  - ELF load alignments: `libmain.so` and `libSDL2.so` = `[16384, 16384, 16384]`.
+- Also investigated cutscene actor swapping feasibility (no code edited yet):
+  - `src/Game/Animation/CutsceneMgr_overlay.cpp` loads `cs*` cutscene models from `CUTS.IMG` (`ms_cLoadObjectName` / `ms_iModelIndex`); swapping `cs*` ↔ `cs*` (skipping `csplay` and props) is viable, while swapping with ambient street peds is risky due to facial/hand bone differences and attachments.
+  - `src/Game/Control/script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER`) loads gameplay special characters via `CStreaming::RequestSpecialChar`; swapping within valid special character names is very safe.
+- Status: **compiled & packaged (pending device/runtime test)**. Next: user installation/testing on Android device (mission vehicles, parked cars, boats, traffic, weapons/drops), or continue with next requested feature (e.g., world pickups or cutscene/special character randomization).
+
 
