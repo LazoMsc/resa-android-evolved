@@ -1523,11 +1523,79 @@ void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 C
     }
 }
 
+static Int32 RainbomizerChooseScriptVehicleModel(Int32 originalModel)
+{
+    if (!RainbomizerAndroid::GetConfig().missionVehicles)
+        return originalModel;
+    if (originalModel < 400 || originalModel > 611)
+        return originalModel;
+    // Trains require tracks/consists and trailers expect towing hooks.
+    if (CModelInfo::IsTrainModel(originalModel) || CModelInfo::IsTrailerModel(originalModel))
+        return originalModel;
+
+    const bool wantBoat = CModelInfo::IsBoatModel(originalModel);
+
+    std::vector<Int32> candidates;
+    std::vector<Int32> loadedCandidates;
+    candidates.reserve(212);
+    loadedCandidates.reserve(64);
+
+    for (Int32 model = 400; model <= 611; ++model)
+    {
+        if (!CModelInfo::GetModelInfo(model))
+            continue;
+        if (CModelInfo::IsTrainModel(model) || CModelInfo::IsTrailerModel(model))
+            continue;
+
+        const bool isBoat = CModelInfo::IsBoatModel(model);
+        if (wantBoat != isBoat)
+            continue;
+
+        const bool isSupported = isBoat ||
+            CModelInfo::IsCarModel(model) ||
+            CModelInfo::IsBikeModel(model) ||
+            CModelInfo::IsBmxModel(model) ||
+            CModelInfo::IsQuadBikeModel(model) ||
+            CModelInfo::IsMonsterTruckModel(model) ||
+            CModelInfo::IsHeliModel(model) ||
+            CModelInfo::IsPlaneModel(model);
+        if (!isSupported)
+            continue;
+
+        candidates.push_back(model);
+        if (CStreaming::HasModelLoaded(model))
+            loadedCandidates.push_back(model);
+    }
+
+    // Script spawns are infrequent, so asynchronously request up to two random
+    // unloaded candidates to broaden variety across the session without stalling.
+    if (!candidates.empty())
+    {
+        for (Int32 tries = 0; tries < 2; ++tries)
+        {
+            const Int32 requested = candidates[std::rand() % candidates.size()];
+            if (!CStreaming::HasModelLoaded(requested))
+                CStreaming::RequestModel(requested, 0);
+        }
+    }
+
+    if (!loadedCandidates.empty())
+    {
+        const Int32 chosen = loadedCandidates[std::rand() % loadedCandidates.size()];
+        if (CStreaming::HasModelLoaded(chosen))
+            return chosen;
+    }
+
+    return originalModel;
+}
+
 CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup)
 {
     CBoat *pNewBoat;
     CVehicle *pNewVehicle;
     Int32 VehicleIndex;
+
+    ModelIndex = RainbomizerChooseScriptVehicleModel(ModelIndex);
 
     if (CModelInfo::IsBoatModel(ModelIndex))
     {

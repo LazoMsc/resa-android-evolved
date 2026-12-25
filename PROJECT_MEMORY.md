@@ -66,7 +66,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
 | NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
 | World pickups/items | Not implemented |
-| Mission/script vehicles | Not implemented |
+| Mission/script vehicles | Implemented in source (unverified): chaotic cross-category randomization for `CCarCtrl::CreateCarForScript` (`COMMAND_CREATE_CAR`) and session-seeded randomization for fixed `CCarGenerator::DoInternalProcessing` generators; controlled by `MissionVehicles`, skips trains/trailers, keeps boats separate, streams unloaded models asynchronously and only spawns loaded models | Compile via CI; test missions, safehouse/map parked vehicles, boats, streaming and collision safety on device |
 | CJ model/skin/clothing | Not implemented |
 | NPC behaviour/task randomization | Not implemented |
 | Mission/cutscene randomization | Not implemented |
@@ -293,3 +293,15 @@ After each meaningful action:
 - The new Python syntax check and all three Asset Inspector unit tests passed; the existing upstream patch application, overlay installation and source integration checks also passed.
 - This validates the script's basic parser/report logic in CI, not access to the user's Android game directory or complete compatibility with every Android distribution of GTA SA.
 - Current feature branch includes the inspector and documentation; next action is user-side Termux execution against the actual local game data. If Android blocks access to the package's Android/data folder, implement a SAF-capable Android front end rather than asking for original game files to be uploaded.
+
+### 2026-12-25 — Mission and script vehicle randomization implemented (source)
+- User selected **mission/script vehicles** as the priority unimplemented system, with **full safe chaos** (randomize everything safe without crashing, including mission spawns) and authorized committing/pushing directly to `rainbomizer-next-phase` (PR #1).
+- Inspected pinned upstream `Almamu/sa_modern` (`c529eb8dd5359a9b8cc37e512fc392ffc7ebf9f2`) and confirmed `COMMAND_CREATE_CAR` delegates to `CCarCtrl::CreateCarForScript` (`src/Game/Control/carctrl.cpp`) and fixed parked/script generators delegate to `CCarGenerator::DoInternalProcessing` (`src/Game/Vehicles/cargen.cpp`).
+- Changes made:
+  - `overlays/sa_modern/src/Game/Control/carctrl.cpp`: added `RainbomizerChooseScriptVehicleModel(Int32 originalModel)` and hooked `CCarCtrl::CreateCarForScript`. Respects `RainbomizerAndroid::GetConfig().missionVehicles`. Randomizes across all safe vehicle models (400–611): skips trains and trailers, keeps boats matched with boats, and allows cross-category chaos for cars/bikes/BMX/quads/monster trucks/helis/planes. Asynchronously requests up to 2 unloaded candidates per script spawn (`CStreaming::RequestModel(..., 0)`) and only returns models confirmed loaded (`CStreaming::HasModelLoaded`), falling back to `originalModel` if none is loaded.
+  - `overlays/sa_modern/src/Game/Vehicles/cargen.cpp`: added from pinned upstream `sa_modern` with `RainbomizerChooseGeneratorVehicleModel(int32 originalModel, uint32 generatorSeed)` hooked into the fixed-model branch of `CCarGenerator::DoInternalProcessing()`. Uses a session-random seed mixed with generator coordinates and original model ID for stability within a session and variety across restarts. Runs `CheckForBlockage` against the actual chosen model, asynchronously requests the preferred model, falls back to an already-loaded eligible model (or `originalModel`), and guards the `MODEL_HOTDOG` vendor check (`MODEL_BMOCHIL`).
+  - `scripts/install_rainbomizer_overlay.py`: added `src/Game/Vehicles/cargen.cpp` to `EXPECTED` (now 10 overlay files); verified locally against pinned upstream checkout.
+  - `.github/workflows/audit-rainbomizer-patches.yml`: added grep assertions for `RainbomizerChooseScriptVehicleModel`, `RainbomizerChooseGeneratorVehicleModel`, and `GetConfig().missionVehicles`.
+  - `rainbomizer.ini.example`: updated wired-switches comment to include `RandomPedWeapons`, `RandomPedDrops`, and `MissionVehicles`.
+- Status: **implemented in source (unverified on CI/device)**. Next action: push to `rainbomizer-next-phase`, monitor source audit and Android ARM64 build workflows, fix any compiler/audit error if one occurs, and then validate on device (mission vehicles, boats, parked safehouse cars, streaming and collision safety).
+

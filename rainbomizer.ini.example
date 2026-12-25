@@ -40,6 +40,7 @@ CoronaColors = true
 TimecycleColors = true
 
 ; IMPORTANT:
-; Currently wired in code: RandomTraffic, RandomPeds (civilian appearance),
-; VehicleColors, HUDColors, CoronaColors, TimecycleColors.
+; Currently wired in code: RandomTraffic, RandomPeds (ambient appearance),
+; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles,
+; HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
