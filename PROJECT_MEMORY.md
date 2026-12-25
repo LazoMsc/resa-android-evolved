@@ -63,8 +63,8 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | Ambient pedestrian models | Implemented in source (unverified): expands beyond civilian male/female to ambient ped types; excludes player and mission characters | Compile; test cops/gangs/roles, model compatibility and AI |
 | Cross-region traffic | Implemented in source (unverified): candidate pool considers eligible vehicle models 400–611 and asynchronously requests an unloaded candidate | Compile; test streaming, variety, memory pressure, no frozen/invisible vehicles |
 | Traffic vehicle behaviour | Requirement: spawned vehicles should behave like original traffic until player interaction, then become normal interactive vehicles | Not yet proven; test explicitly |
-| NPC weapons/loadouts | Not implemented |
-| NPC drops | Not implemented |
+| NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
+| NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
 | World pickups/items | Not implemented |
 | Mission/script vehicles | Not implemented |
 | CJ model/skin/clothing | Not implemented |
@@ -80,7 +80,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 ## 5. Latest development branch changes (2026-12-25)
 
 Branch: `rainbomizer-next-phase`  
-Latest known PR head: `7c158ec9439a6bfbc49412d8bc0cb83566e069b2` (includes this project map)  
+Latest known PR head: `ad09c3d4c02401750f2940553f1e13d13703345f` (includes NPC weapon/drop changes and map update)  
 Draft PR: #1.
 
 Changes recorded on the branch:
@@ -125,7 +125,7 @@ Changes recorded on the branch:
 - Current PR-head pull_request runs were detected: Android ARM64 build run `51818749387` (run #40) and source audit run `51818749406` (run #66).
 - Source audit `51818749406`: completed successfully.
 - Android ARM64 build `51818749387`: still `in_progress` at the latest check; job `build-arm64`, step `Build engine and package APK` is running. SDK/NDK setup and earlier steps completed successfully.
-- No APK artifact is confirmed until the build finishes and artifact upload succeeds.
+- No APK artifact is confirmed until a fresh build for the current NPC weapon/drop code finishes and artifact upload succeeds. The latest build run `51819008320` was cancelled.
 - Local clone/build attempt failed because the execution environment could not resolve github.com.
 - Therefore: **no new APK is confirmed for the latest branch changes**.
 
