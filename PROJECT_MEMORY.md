@@ -69,6 +69,9 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | Mission/script vehicles | Compiled & packaged (pending device test): chaotic cross-category randomization for `CCarCtrl::CreateCarForScript` (`COMMAND_CREATE_CAR`) and session-seeded randomization for fixed `CCarGenerator::DoInternalProcessing` generators; controlled by `MissionVehicles`, skips trains/trailers, keeps boats separate, streams unloaded models asynchronously and only spawns loaded models | Test missions, safehouse/map parked vehicles, boats, streaming and collision safety on device (build `51862048675`) |
 | CJ model/skin/clothing | Not implemented |
 | NPC behaviour/task randomization | Not implemented |
+| Pedestrian animations / walk styles | Planned (not implemented): randomize ambient NPC animation/walk groups (`m_animGroup` / `CAnimManager` groups) using safe compatible human ped animation groups; exclude player/mission peds initially | Inspect exact `sa_modern` ped anim-group APIs before editing |
+| Cutscene actors (safe `cs*` ↔ `cs*`) | Planned (not implemented): swap `cs*` cutscene models only with other `cs*` models in `CutsceneMgr_overlay.cpp`, skipping `csplay` and scene props to avoid bone/attachment crashes | Confirm exact `CUTS.IMG` actor list and add `RandomCutsceneActors` config flag |
+| Special gameplay characters (`special01`–`10`) | Planned (not implemented): swap valid special character names in `script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER` / `CStreaming::RequestSpecialChar`) within the same safe list | Gate behind `RandomSpecialPeds` config flag when ready |
 | Mission/cutscene randomization | Not implemented |
 | NPC dialogue and audio | Not implemented |
 | Map/radar blips and icons | Not implemented |
@@ -161,10 +164,13 @@ Changes recorded on the branch:
 - [ ] Broader traffic and vehicle colour behaviour.
 - [ ] Fire, explosion, lights, corona and other colour systems.
 - [ ] NPC behaviour/task variation, with safety filters for mission-critical actors.
+- [ ] Pedestrian animation/walk-style randomization (safe human ped animation groups; exclude player/mission peds initially).
 
 ### Phase C — mission and player systems
-- [ ] Mission/script vehicle randomization.
+- [ ] Mission/script vehicle randomization (compiled & packaged in build `51862048675`, pending device test).
 - [ ] CJ model/skin/clothing randomization.
+- [ ] Cutscene actors (safe `cs*` ↔ `cs*` swap in `CutsceneMgr_overlay.cpp`, skipping `csplay` and props).
+- [ ] Special gameplay characters (`COMMAND_LOAD_SPECIAL_CHARACTER` / `CStreaming::RequestSpecialChar` in `script3.cpp`).
 - [ ] Mission and cutscene randomization.
 - [ ] Dialogue/audio randomization where technically and legally feasible.
 - [ ] Map/radar blips and inventory/weapon icon randomization.
@@ -318,5 +324,13 @@ After each meaningful action:
   - `src/Game/Animation/CutsceneMgr_overlay.cpp` loads `cs*` cutscene models from `CUTS.IMG` (`ms_cLoadObjectName` / `ms_iModelIndex`); swapping `cs*` ↔ `cs*` (skipping `csplay` and props) is viable, while swapping with ambient street peds is risky due to facial/hand bone differences and attachments.
   - `src/Game/Control/script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER`) loads gameplay special characters via `CStreaming::RequestSpecialChar`; swapping within valid special character names is very safe.
 - Status: **compiled & packaged (pending device/runtime test)**. Next: user installation/testing on Android device (mission vehicles, parked cars, boats, traffic, weapons/drops), or continue with next requested feature (e.g., world pickups or cutscene/special character randomization).
+
+### 2026-12-25 — Planned safe cutscene actors, special characters, and ped animations
+- User approved the safe approach and asked to add these items to the planned implementation list without starting code edits yet:
+  1. **Cutscene actors (safe `cs*` ↔ `cs*`)** in `CutsceneMgr_overlay.cpp` (skipping `csplay` and props, controlled by a future `RandomCutsceneActors` flag).
+  2. **Special gameplay characters (`special01`–`10`)** in `script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER` / `CStreaming::RequestSpecialChar`), controlled by `RandomSpecialPeds`.
+  3. **Pedestrian animation / walk-style randomization** (compatible human ped animation groups via `m_animGroup` / `CAnimManager`; exclude player and mission peds initially).
+- No C++ source files modified. Added to feature map and Phase B / Phase C work queue.
+
 
 
