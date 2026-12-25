@@ -2,6 +2,13 @@ name: Audit Rainbomizer source integration
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'patches/sa_modern/**'
+      - 'overlays/sa_modern/**'
+      - 'scripts/install_rainbomizer_overlay.py'
+      - '.github/workflows/audit-rainbomizer-patches.yml'
   push:
     branches: [main, rainbomizer-next-phase]
     paths:
