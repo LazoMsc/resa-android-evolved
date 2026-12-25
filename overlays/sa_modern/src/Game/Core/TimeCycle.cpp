@@ -973,14 +973,14 @@ static void RainbomizerHSV(unsigned int hue, unsigned int saturation,
 }
 
 static void RainbomizerSetSkyColour(unsigned int hue, unsigned int saturation,
-                                    unsigned int value, int &red, int &green,
-                                    int &blue)
+                                    unsigned int value, uint16 &red, uint16 &green,
+                                    uint16 &blue)
 {
     unsigned int r, g, b;
     RainbomizerHSV(hue, saturation, value, r, g, b);
-    red = (int)r;
-    green = (int)g;
-    blue = (int)b;
+    red = (uint16)r;
+    green = (uint16)g;
+    blue = (uint16)b;
 }
 
 static void RainbomizerRandomizeCurrentTimeCycle(CColourSet &colours)
