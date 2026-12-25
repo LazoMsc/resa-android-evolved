@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-25 — CI validation update  
+**Last updated:** 2026-12-25 — CI efficiency improvements  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -241,3 +241,14 @@ After each meaningful action:
 - Fix commit: `a06ac91f80e845ede8d6de66132878671410965e`.
 - This targeted compile fix is not yet validated. The next push-triggered Android build must confirm whether further errors remain. No APK is confirmed from run #50; its artifact contains diagnostics only.
 - Next action: inspect push-triggered Android build and audit runs for commit `a06ac91f80e845ede8d6de66132878671410965e`; if build fails, inspect the next compiler error and continue fixing.
+
+
+### 2026-12-25 — CI efficiency improvements implemented
+- Added `pull_request` triggers targeting `main` (with relevant path filters) to both Android ARM64 build and source-audit workflows. Existing push and manual-dispatch triggers remain.
+- Added `ccache` to the Linux build runner and enabled C/C++ compiler launchers in `tools/ci_build_sa.py`.
+- Added a GitHub Actions cache for the compiler cache, keyed by runner, NDK generation, ref and commit, with branch/ref restore fallbacks. Cache is capped at 1 GiB.
+- Split artifact handling: successful builds upload the APK, build report and SHA-256 file as `rainbomizer-sa-android-arm64`; failed builds print the last compiler log lines and upload `rainbomizer-sa-build-diagnostics` separately.
+- Files changed: `.github/workflows/build-rainbomizer-android.yml`, `.github/workflows/audit-rainbomizer-patches.yml`, `tools/ci_build_sa.py`.
+- Commits: `32635ee083da64f562471bd6afe6b945e2261329`, `27ccb100cd07e4dc6ebbaedfb1825092a07fc165`, `42afbacc3aeea62be61ac776c2ddee95bc05c613`.
+- Status: changes pushed to `rainbomizer-next-phase`; CI execution is required to validate YAML, cache behavior, compiler-launcher integration and artifact conditions. No new APK is claimed at this stage.
+- Next: inspect the newest build and audit runs; fix any workflow or build errors before considering this automation complete.
