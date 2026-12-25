@@ -82,6 +82,7 @@
 #include "../Collision/Collision.h"
 #include "../Task/TaskBasic.h"
 #include "../Control/script.h"
+#include "../Control/pickups.h"
 #include "population.h"
 #include "../Core/Fire.h"
 #include "../Control/conversations.h"
@@ -3183,8 +3184,43 @@ void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
     }
 }
 
+// Rainbomizer Android: keep weapon randomization inside the normal ambient-ped
+// weapon assignment path. Mission-created peds and the player are never changed.
+static eWeaponType RainbomizerAndroidChoosePedWeapon(int32 pedType, eWeaponType original)
+{
+    if (original < WEAPONTYPE_PISTOL || original > WEAPONTYPE_COUNTRYRIFLE)
+        return original;
+
+    static const eWeaponType copWeapons[] = {
+        WEAPONTYPE_PISTOL, WEAPONTYPE_DESERT_EAGLE, WEAPONTYPE_SHOTGUN,
+        WEAPONTYPE_SPAS12_SHOTGUN, WEAPONTYPE_MP5, WEAPONTYPE_NIGHTSTICK
+    };
+    static const eWeaponType gangWeapons[] = {
+        WEAPONTYPE_PISTOL, WEAPONTYPE_DESERT_EAGLE, WEAPONTYPE_SAWNOFF_SHOTGUN,
+        WEAPONTYPE_SPAS12_SHOTGUN, WEAPONTYPE_MICRO_UZI, WEAPONTYPE_TEC9,
+        WEAPONTYPE_MP5, WEAPONTYPE_AK47, WEAPONTYPE_M4, WEAPONTYPE_KNIFE,
+        WEAPONTYPE_BASEBALLBAT
+    };
+    static const eWeaponType civilianWeapons[] = {
+        WEAPONTYPE_PISTOL, WEAPONTYPE_PISTOL_SILENCED, WEAPONTYPE_SHOTGUN,
+        WEAPONTYPE_MICRO_UZI, WEAPONTYPE_KNIFE, WEAPONTYPE_BASEBALLBAT
+    };
+
+    if (pedType == PEDTYPE_COP)
+        return copWeapons[CGeneral::GetRandomNumberInRange(0, (int32)(sizeof(copWeapons) / sizeof(copWeapons[0])))];
+    if ((pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG10) ||
+        pedType == PEDTYPE_CRIMINAL || pedType == PEDTYPE_DEALER)
+        return gangWeapons[CGeneral::GetRandomNumberInRange(0, (int32)(sizeof(gangWeapons) / sizeof(gangWeapons[0])))];
+    return civilianWeapons[CGeneral::GetRandomNumberInRange(0, (int32)(sizeof(civilianWeapons) / sizeof(civilianWeapons[0])))];
+}
+
 int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup)
 {
+    if (RainbomizerAndroid::GetConfig().randomPedWeapons && !IsPlayer() &&
+        CharCreatedBy != MISSION_CHAR &&
+        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE)
+        weaponType = RainbomizerAndroidChoosePedWeapon(m_nPedType, weaponType);
+
     // no test of the slot for -1, which Android's has
     int32 nSlot = GetWeaponSlot(weaponType);
 
@@ -5135,6 +5171,20 @@ void CPed::StopPlayingHandSignal()
 
 void CPed::SetPedState(const ePedState pedState)
 {
+    // Drop a portion of an ambient NPC's active firearm exactly once, on the
+    // first transition into a death state. Mission actors and the player are excluded.
+    if ((pedState == PED_DEAD || pedState == PED_DIE) &&
+        m_nPedState != PED_DEAD && m_nPedState != PED_DIE &&
+        RainbomizerAndroid::GetConfig().randomPedDrops && !IsPlayer() &&
+        CharCreatedBy != MISSION_CHAR &&
+        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE &&
+        CGeneral::GetRandomNumberInRange(0, 100) < 65)
+    {
+        eWeaponType droppedWeapon = GetWeapon()->GetWeaponType();
+        if (droppedWeapon >= WEAPONTYPE_PISTOL && droppedWeapon <= WEAPONTYPE_COUNTRYRIFLE)
+            CPickups::GenerateNewOne_WeaponType(GetPosition(), droppedWeapon, PICKUP_ONCE_TIMEOUT, 24, false, NULL);
+    }
+
     if (pedState == PED_DEAD || pedState == PED_DIE)
     {
         ReleaseCoverPoint();
