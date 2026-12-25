@@ -206,3 +206,14 @@ After each meaningful action:
 - Build run `51818749387` was still running at the last poll. The job completed checkout, Java/Python setup, host build tools, Android SDK/NDK and pinned package installation; native build/package step remained in progress.
 - Reviewed the branch source for Game.cpp, TimeCycle.cpp, Ped.cpp and carctrl.cpp. No source edits made during this review. Risks remain as documented (especially model/role effects and streaming behaviour); build and in-game tests are still required.
 - Next action: wait for build conclusion; if failure, inspect logs and fix the first real compiler/build error; if success, inspect artifact and metadata before requesting device testing.
+
+
+### 2026-12-25 — Rechecked latest PR and CI after user gameplay feedback
+- Re-read this map before continuing.
+- Confirmed PR #1 is still open and draft; latest PR head is `28fd9bfede81fc24cfaf9076686551b1d1db0926` (10 commits, 7 changed files). Repository remains public; visibility has not been changed.
+- Corrected the earlier CI interpretation: build run `51818749387` (#40) was **cancelled**, not completed successfully or failed. Its native build step was cancelled; it produced no validated APK.
+- Current-head workflow discovery shows source audit run `51819008343` (#67) completed with **success**, and a fresh Android ARM64 build run `51819008320` (#41) is **in_progress**.
+- Latest build job `160201427656`: setup, checkout, Java/Python, host tools, Android SDK/NDK and pinned packages all succeeded; `Build engine and package APK` is still running; artifact upload is pending.
+- No new APK exists as verified evidence yet. Do not present the cancelled run as the latest build result.
+- User reiterated that the next build must represent a significant gameplay advance, not another mostly visual-only iteration. Prioritize player-visible world/gameplay systems after current build validation: NPC loadouts and drops, world pickup randomization, traffic variety/behaviour stability, and mission/player systems where safe. Do not claim these are implemented until source changes, compile and tests prove them.
+- Next action: monitor run `51819008320`; in parallel, inspect the pinned source architecture for safe integration points for NPC weapon/loadout and pickup randomization before editing. Update this map with concrete source paths and evidence.
