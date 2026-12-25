@@ -234,3 +234,10 @@ After each meaningful action:
 - **Implemented but not yet compiled or runtime-tested:** NPC weapon randomization and death drops. Audit success verifies integration markers and overlay application only; it does not prove C++ compilation or in-game behavior.
 - A fresh Android build run was not found for commit `13ead1005522469d046e31940d87332ee89c2082`. The GitHub connector available here exposes workflow reads and reruns but no workflow-dispatch action; do not claim a fresh APK exists. If no automatic PR run appears, user may need to start the workflow manually from Actions on GitHub.
 - Next: obtain a fresh ARM64 compile result; fix compile errors before adding more gameplay hooks. Then implement world pickup randomization and expand weapon drops to appropriate inventory rules only after stability is proven. Preserve the requirement to verify aircraft/traffic behaviour on device.
+### 2026-12-25 — First Android compile failure diagnosed and corrected
+- Checked Android ARM64 run `51820235524` (#50) for PR head `711b9f3d8703e7797e6372f314db28f5b6d1632f`: **failed** during native compilation. Source audit run `51820235515` (#77) completed successfully.
+- Downloaded and inspected diagnostics artifact `rainbomizer-sa-android-arm64` (artifact ID `17862241425`). Failure: six compile errors in `TimeCycle.cpp`; `RainbomizerSetSkyColour` accepted `int&` outputs, but sky/cloud/sun colour fields are `uint16`.
+- Corrected helper output parameters and assignments to `uint16` in `overlays/sa_modern/src/Game/Core/TimeCycle.cpp`.
+- Fix commit: `a06ac91f80e845ede8d6de66132878671410965e`.
+- This targeted compile fix is not yet validated. The next push-triggered Android build must confirm whether further errors remain. No APK is confirmed from run #50; its artifact contains diagnostics only.
+- Next action: inspect push-triggered Android build and audit runs for commit `a06ac91f80e845ede8d6de66132878671410965e`; if build fails, inspect the next compiler error and continue fixing.
