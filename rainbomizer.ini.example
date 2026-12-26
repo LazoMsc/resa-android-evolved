@@ -31,6 +31,7 @@ ExoticsPercent = 15
 
 [Vehicles]
 VehicleColors = true
+; Mission vehicles randomize within their original vehicle class to preserve mission controls.
 MissionVehicles = true
 
 [Missions]
