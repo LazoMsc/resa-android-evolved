@@ -16,6 +16,18 @@ Boats = true
 Aircraft = true
 Trains = true
 Trailers = true
+Exotics = true
+
+; Category weights are percentages and are normalized automatically.
+; Defaults: cars 25, bikes 10, boats 15, aircraft 15, trains 10,
+; trailers 10, exotics 15. Categories with no loaded models are skipped.
+CarsPercent = 25
+BikesPercent = 10
+BoatsPercent = 15
+AircraftPercent = 15
+TrainsPercent = 10
+TrailersPercent = 10
+ExoticsPercent = 15
 
 [Vehicles]
 VehicleColors = true
@@ -41,7 +53,7 @@ TimecycleColors = true
 RandomPickups = true
 
 ; IMPORTANT:
-; Currently wired in code: RandomTraffic, RandomPeds (ambient appearance),
+; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance),
 ; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles,
 ; RandomPickups, HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
