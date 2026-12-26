@@ -95,6 +95,8 @@ jobs:
           grep -q 'RequestModel(requested, 0)' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseScriptVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'RainbomizerIsSafeMissionVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'candidateInfo->GetVehicleClass() != originalVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseGeneratorVehicleModel' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
           grep -q 'RainbomizerChoosePickupModel' upstream/sa_modern/src/Game/Control/pickups.cpp
