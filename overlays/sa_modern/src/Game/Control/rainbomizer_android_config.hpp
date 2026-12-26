@@ -63,7 +63,7 @@ inline void ApplyBool(const std::string& key, const std::string& value, bool& ta
 inline void ApplyPercent(const std::string& value, int& target) {
     char* end = 0;
     const long parsed = std::strtol(value.c_str(), &end, 10);
-    if (end != value.c_str() && end && *end == '\\0' && parsed >= 0 && parsed <= 100)
+    if (end != value.c_str() && end && *end == '\0' && parsed >= 0 && parsed <= 100)
         target = (int)parsed;
 }
 
