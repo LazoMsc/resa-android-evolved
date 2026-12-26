@@ -212,8 +212,8 @@ static UInt32 RainbomizerChoosePickupModel(UInt32 originalModel, UInt8 type)
     if (!RainbomizerAndroid::GetConfig().randomPickups)
         return originalModel;
 
-    // Only randomize standard world/timeout pickups; never alter save icons,
-    // properties, revenue, clothes, info markers, mines, or special scripts.
+    // Keep pickup gameplay semantics intact: mission-only and special pickup
+    // types are excluded, and weapons never turn into health/money pickups.
     const bool allowedType =
         type == PICKUP_ON_STREET ||
         type == PICKUP_ON_STREET_SLOW ||
@@ -248,39 +248,39 @@ static UInt32 RainbomizerChoosePickupModel(UInt32 originalModel, UInt8 type)
         WEAPONTYPE_SPRAYCAN, WEAPONTYPE_EXTINGUISHER, WEAPONTYPE_PARACHUTE
     };
     const Int32 numWeapons = (Int32)(sizeof(kWeaponPool) / sizeof(kWeaponPool[0]));
-    const Int32 goodies[4] = {
-        MI_PICKUP_HEALTH,
-        MI_PICKUP_BODYARMOUR,
-        MI_PICKUP_BRIBE,
-        MI_PICKUP_ADRENALINE
+    static const Int32 kGoodiePool[] = {
+        MI_PICKUP_HEALTH, MI_PICKUP_BODYARMOUR, MI_PICKUP_BRIBE, MI_PICKUP_ADRENALINE
     };
-    const Int32 totalChoices = numWeapons + 4;
 
     Int32 loadedModels[40];
     Int32 loadedCount = 0;
-
-    for (Int32 i = 0; i < numWeapons; ++i)
+    if (isWeaponPickup)
     {
-        const Int32 weaponModel = CPickups::ModelForWeapon(kWeaponPool[i]);
-        if (weaponModel > 0 && CModelInfo::GetModelInfo(weaponModel) && CStreaming::HasModelLoaded(weaponModel))
-            loadedModels[loadedCount++] = weaponModel;
+        for (Int32 i = 0; i < numWeapons; ++i)
+        {
+            const Int32 model = CPickups::ModelForWeapon(kWeaponPool[i]);
+            if (model > 0 && CModelInfo::GetModelInfo(model) && CStreaming::HasModelLoaded(model))
+                loadedModels[loadedCount++] = model;
+        }
+        const Int32 requestedIndex = std::rand() % numWeapons;
+        const Int32 requestedModel = CPickups::ModelForWeapon(kWeaponPool[requestedIndex]);
+        if (requestedModel > 0 && CModelInfo::GetModelInfo(requestedModel) &&
+            !CStreaming::HasModelLoaded(requestedModel))
+            CStreaming::RequestModel(requestedModel, 0);
     }
-    for (Int32 i = 0; i < 4; ++i)
+    else
     {
-        if (CStreaming::HasModelLoaded(goodies[i]))
-            loadedModels[loadedCount++] = goodies[i];
-    }
+        for (Int32 i = 0; i < 4; ++i)
+            if (CStreaming::HasModelLoaded(kGoodiePool[i]))
+                loadedModels[loadedCount++] = kGoodiePool[i];
 
-    const Int32 choice = std::rand() % totalChoices;
-    const Int32 requestedModel = (choice < numWeapons)
-        ? CPickups::ModelForWeapon(kWeaponPool[choice])
-        : goodies[choice - numWeapons];
-    if (requestedModel > 0 && CModelInfo::GetModelInfo(requestedModel) && !CStreaming::HasModelLoaded(requestedModel))
-        CStreaming::RequestModel(requestedModel, 0);
+        const Int32 requestedModel = kGoodiePool[std::rand() % 4];
+        if (!CStreaming::HasModelLoaded(requestedModel))
+            CStreaming::RequestModel(requestedModel, 0);
+    }
 
     if (loadedCount > 0)
         return (UInt32)loadedModels[std::rand() % loadedCount];
-
     return originalModel;
 }
 
