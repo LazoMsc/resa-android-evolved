@@ -66,7 +66,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
 | NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
 | World pickups/items | Not implemented |
-| Mission/script vehicles | Compiled & packaged (pending device test): chaotic cross-category randomization for `CCarCtrl::CreateCarForScript` (`COMMAND_CREATE_CAR`) and session-seeded randomization for fixed `CCarGenerator::DoInternalProcessing` generators; controlled by `MissionVehicles`, skips trains/trailers, keeps boats separate, streams unloaded models asynchronously and only spawns loaded models | Test missions, safehouse/map parked vehicles, boats, streaming and collision safety on device (build `51862048675`) |
+| Mission/script vehicles | Initial implementation compiled in prior build; latest source update now randomizes only within the original native vehicle class (car→car, plane→plane, heli→heli, boat→boat, bike→bike, BMX→BMX, quad→quad, monster truck→monster truck), skips train/trailer/unsupported classes, streams models asynchronously and falls back to the original if no compatible model is loaded; controlled by `MissionVehicles` | Audit/build latest commits, then device-test varied mission types and special-purpose vehicles; class compatibility does not yet guarantee model-specific mission logic (e.g. ambulance/tow functions) |
 | CJ model/skin/clothing | Not implemented |
 | NPC behaviour/task randomization | Not implemented |
 | Pedestrian animations / walk styles | Planned (not implemented): randomize ambient NPC animation/walk groups (`m_animGroup` / `CAnimManager` groups) using safe compatible human ped animation groups; exclude player/mission peds initially | Inspect exact `sa_modern` ped anim-group APIs before editing |
@@ -363,3 +363,16 @@ After each meaningful action:
 - Commits: config af8acc1471457decc3d423550b9c486916267094; traffic selector d98d9858b2cef6ad2d86adb81ae9adabca8a9ded; example a10410eae5ab83ff624e00eb14c43ce3edbb41c2; audit 9aa914d84f3ea8ec72ca5c9b8e24de19a7f3aacb; parser terminator correction c461dd84109bd9ff89be21eeade1c19a4f321814.
 - Status: implemented in source; not yet compiled or tested in-game. Category frequencies are weighted among categories with loaded candidates, so actual short-session frequencies can still differ while streaming warms up. The previously reported stationary/inert aircraft issue is not fixed by this frequency change and remains a separate vehicle-AI/interaction task.
 - Next: run source audit and ARM64 build on the final branch head; inspect any failures. After a successful build, device testing must check category proportions over a sustained session, aircraft/boat interaction, trains, trailers/stairs, and crash stability.
+
+### 2026-12-26 — Mission vehicle compatibility pass (priority over cutscene actors)
+- User explicitly prioritized random mission vehicles over random cutscene actor models.
+- Reviewed the existing script-vehicle and fixed-generator randomizers. The previous selector could replace an aircraft with a car or a car with an aircraft, even though the game constructs a different native vehicle subclass and mission scripts often expect the original class.
+- Updated `overlays/sa_modern/src/Game/Control/carctrl.cpp`:
+  - Added a safe-class filter and restricts script vehicle candidates to the exact original `CVehicleModelInfo::GetVehicleClass()`.
+  - Keeps car, monster truck, quad, helicopter, plane, boat, bike and BMX replacements within their own native class.
+  - Leaves trains, trailers and unsupported/fake vehicle classes unchanged because their creation requires dedicated track/towing/AI logic.
+  - Retains asynchronous model requests and original-model fallback.
+- Updated `overlays/sa_modern/src/Game/Vehicles/cargen.cpp` with the same class-preserving rule so fixed generator spawns do not create a plane/truck in a parked-car placement flow.
+- Updated source audit assertions and `rainbomizer.ini.example` documentation.
+- Commits: `a9bd184a12ff17c65b10ae7e10d63c68ad7e0673` (script vehicles), `90618ccd35c6c189ace2992e3950ea1101c571fa` (generators), `ede0e81fa9f7fbe17645e74511238ed4c87edc93` (audit), `cf34e0178d1a25bf93785dfe8b96fb9bb7a91a51` (example config).
+- Status: source changes committed; latest audit/build pending. This is a compatibility-first step, not yet a guarantee for model-specific mission mechanics such as ambulance, tow-truck, firetruck or scripted vendor behavior. Those need explicit role-aware pools and in-game testing. Cutscene actor randomization remains deferred.
