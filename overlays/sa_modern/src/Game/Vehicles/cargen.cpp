@@ -123,17 +123,40 @@ UInt32 CCarGenerator::CalcNextGen()
     return CTimer::GetTimeInMilliseconds() + CARGEN_RETRY_TIME;
 }
 
+static bool RainbomizerIsSafeGeneratorVehicleClass(int32 vehicleClass)
+{
+    switch (vehicleClass)
+    {
+    case VEHICLE_TYPE_CAR:
+    case VEHICLE_TYPE_MONSTERTRUCK:
+    case VEHICLE_TYPE_QUADBIKE:
+    case VEHICLE_TYPE_HELI:
+    case VEHICLE_TYPE_PLANE:
+    case VEHICLE_TYPE_BOAT:
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+        return true;
+    default:
+        // Generator parking positions are not track/tow-aware.
+        return false;
+    }
+}
+
 static int32 RainbomizerChooseGeneratorVehicleModel(int32 originalModel, uint32 generatorSeed)
 {
     if (!RainbomizerAndroid::GetConfig().missionVehicles)
         return originalModel;
     if (originalModel < 400 || originalModel > 611)
         return originalModel;
-    if (CModelInfo::IsTrainModel(originalModel) || CModelInfo::IsTrailerModel(originalModel))
+
+    CVehicleModelInfo *originalInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(originalModel);
+    if (!originalInfo)
+        return originalModel;
+    const int32 originalVehicleClass = originalInfo->GetVehicleClass();
+    if (!RainbomizerIsSafeGeneratorVehicleClass(originalVehicleClass))
         return originalModel;
 
     static const uint32 sessionSeed = (uint32)CGeneral::GetRandomNumber() ^ (uint32)std::rand();
-    const bool wantBoat = CModelInfo::IsBoatModel(originalModel);
 
     std::vector<int32> candidates;
     std::vector<int32> loadedCandidates;
@@ -142,24 +165,8 @@ static int32 RainbomizerChooseGeneratorVehicleModel(int32 originalModel, uint32 
 
     for (int32 model = 400; model <= 611; ++model)
     {
-        if (!CModelInfo::GetModelInfo(model))
-            continue;
-        if (CModelInfo::IsTrainModel(model) || CModelInfo::IsTrailerModel(model))
-            continue;
-
-        const bool isBoat = CModelInfo::IsBoatModel(model);
-        if (wantBoat != isBoat)
-            continue;
-
-        const bool isSupported = isBoat ||
-            CModelInfo::IsCarModel(model) ||
-            CModelInfo::IsBikeModel(model) ||
-            CModelInfo::IsBmxModel(model) ||
-            CModelInfo::IsQuadBikeModel(model) ||
-            CModelInfo::IsMonsterTruckModel(model) ||
-            CModelInfo::IsHeliModel(model) ||
-            CModelInfo::IsPlaneModel(model);
-        if (!isSupported)
+        CVehicleModelInfo *candidateInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
+        if (!candidateInfo || candidateInfo->GetVehicleClass() != originalVehicleClass)
             continue;
 
         candidates.push_back(model);
