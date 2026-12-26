@@ -1761,6 +1761,132 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
 }
 
+static bool RainbomizerIsExoticTrafficVehicle(int32 model)
+{
+    // Unusual but genuine vehicle models: industrial machinery, heavy work
+    // vehicles, utility vehicles and other normally uncommon traffic choices.
+    switch (model)
+    {
+    case 406: // Dumper
+    case 407: // Firetruck
+    case 408: // Trashmaster
+    case 414: // Mule
+    case 416: // Ambulance
+    case 423: // Mr Whoopee
+    case 427: // Enforcer
+    case 428: // Securicar
+    case 431: // Bus
+    case 432: // Rhino
+    case 433: // Barracks
+    case 437: // Coach
+    case 443: // Packer
+    case 444: // Monster
+    case 455: // Flatbed
+    case 456: // Yankee
+    case 457: // Caddy
+    case 459: // Towtruck
+    case 470: // Patriot
+    case 486: // Dozer
+    case 498: // Boxville
+    case 499: // Benson
+    case 514: // Tanker
+    case 515: // Roadtrain
+    case 524: // Cement Truck
+    case 525: // Towtruck
+    case 528: // FBI Truck
+    case 530: // Forklift
+    case 531: // Tractor
+    case 532: // Combine Harvester
+    case 552: // Utility Van
+    case 573: // DFT-30
+    case 574: // Sweeper
+    case 578: // DFT-30 variant / industrial vehicle
+    case 588: // Hotdog
+        return true;
+    default:
+        return false;
+    }
+}
+
+static int32 RainbomizerChooseTrafficVehicleModel()
+{
+    const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
+    enum TrafficGroup { CARS, BIKES, BOATS, AIRCRAFT, TRAINS, TRAILERS, EXOTICS, GROUP_COUNT };
+    std::vector<int32> candidates[GROUP_COUNT];
+    std::vector<int32> loaded[GROUP_COUNT];
+    const int weights[GROUP_COUNT] = {
+        cfg.cars ? cfg.carsPercent : 0,
+        cfg.bikes ? cfg.bikesPercent : 0,
+        cfg.boats ? cfg.boatsPercent : 0,
+        cfg.aircraft ? cfg.aircraftPercent : 0,
+        cfg.trains ? cfg.trainsPercent : 0,
+        cfg.trailers ? cfg.trailersPercent : 0,
+        cfg.exotics ? cfg.exoticsPercent : 0
+    };
+
+    for (int32 model = 400; model <= 611; ++model)
+    {
+        int group = -1;
+        if (CModelInfo::IsTrainModel(model))
+            group = TRAINS;
+        else if (CModelInfo::IsTrailerModel(model))
+            group = TRAILERS;
+        else if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model))
+            group = AIRCRAFT;
+        else if (CModelInfo::IsBoatModel(model))
+            group = BOATS;
+        else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
+            group = BIKES;
+        else if (RainbomizerIsExoticTrafficVehicle(model) &&
+                 (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
+                  CModelInfo::IsMonsterTruckModel(model)))
+            group = EXOTICS;
+        else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
+                 CModelInfo::IsMonsterTruckModel(model))
+            group = CARS;
+
+        if (group < 0 || weights[group] <= 0)
+            continue;
+        candidates[group].push_back(model);
+        if (CStreaming::HasModelLoaded(model))
+            loaded[group].push_back(model);
+    }
+
+    // Request one model from a rotating category each time traffic is created.
+    // This gradually streams rare categories without synchronously loading the
+    // entire vehicle catalogue or flooding the streaming queue.
+    static unsigned int requestCursor = 0;
+    for (int attempt = 0; attempt < GROUP_COUNT; ++attempt)
+    {
+        const int group = (int)(requestCursor++ % GROUP_COUNT);
+        if (!candidates[group].empty())
+        {
+            const int32 requested = candidates[group][std::rand() % candidates[group].size()];
+            if (!CStreaming::HasModelLoaded(requested))
+                CStreaming::RequestModel(requested, 0);
+            break;
+        }
+    }
+
+    int totalWeight = 0;
+    for (int group = 0; group < GROUP_COUNT; ++group)
+        if (!loaded[group].empty())
+            totalWeight += weights[group];
+    if (totalWeight <= 0)
+        return -1;
+
+    int selection = std::rand() % totalWeight;
+    for (int group = 0; group < GROUP_COUNT; ++group)
+    {
+        if (loaded[group].empty() || weights[group] <= 0)
+            continue;
+        if (selection < weights[group])
+            return loaded[group][std::rand() % loaded[group].size()];
+        selection -= weights[group];
+    }
+    return -1;
+}
+
 int32 CCarCtrl::ChooseModel(int32 *CarRating)
 {
     Int32 MI, Tries;
@@ -1777,6 +1903,20 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
         if (CGeneral::GetRandomNumberInRange(0, 100))
         {
             return -1;
+        }
+    }
+
+    // Randomize all ambient traffic roles, not only the normal civilian
+    // branch. Mission-forced vehicles remain authoritative. The selected
+    // vehicle's real class is used by GetNewVehicleDependingOnCarModel().
+    const RainbomizerAndroid::TrafficConfig& trafficCfg = RainbomizerAndroid::GetTrafficConfig();
+    if (trafficCfg.enabled && CTheScripts::ForceRandomCarModel == -1)
+    {
+        const int32 randomizedModel = RainbomizerChooseTrafficVehicleModel();
+        if (randomizedModel >= 0)
+        {
+            *CarRating = CARRATING_NORMAL;
+            return randomizedModel;
         }
     }
 
@@ -1866,43 +2006,6 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             return CTheScripts::ForceRandomCarModel;
         }
 
-        const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
-        if (cfg.enabled) {
-            if (cfg.forcedVehicleId >= 400 && cfg.forcedVehicleId <= 611 &&
-                CStreaming::HasModelLoaded(cfg.forcedVehicleId))
-                return cfg.forcedVehicleId;
-            // Build the pool from every vehicle in the game, not only the
-            // models currently streamed for this region. Request one random
-            // candidate asynchronously each time traffic is generated; this
-            // gradually brings vehicles from other cities into the pool
-            // without synchronously loading hundreds of models or stalling
-            // the traffic creation path.
-            std::vector<int32> candidates;
-            std::vector<int32> loadedCandidates;
-            candidates.reserve(212);
-            loadedCandidates.reserve(64);
-            for (int32 model = 400; model <= 611; ++model) {
-                bool allowed = false;
-                if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model)) allowed = cfg.aircraft;
-                else if (CModelInfo::IsBoatModel(model)) allowed = cfg.boats;
-                else if (CModelInfo::IsTrainModel(model)) allowed = cfg.trains;
-                else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model)) allowed = cfg.bikes;
-                else if (CModelInfo::IsTrailerModel(model)) allowed = cfg.trailers;
-                else if (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
-                         CModelInfo::IsMonsterTruckModel(model)) allowed = cfg.cars;
-                if (!allowed) continue;
-                candidates.push_back(model);
-                if (CStreaming::HasModelLoaded(model))
-                    loadedCandidates.push_back(model);
-            }
-            if (!candidates.empty()) {
-                const int32 requested = candidates[std::rand() % candidates.size()];
-                if (!CStreaming::HasModelLoaded(requested))
-                    CStreaming::RequestModel(requested, 0);
-            }
-            if (!loadedCandidates.empty())
-                return loadedCandidates[std::rand() % loadedCandidates.size()];
-        }
         return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
     }
 
