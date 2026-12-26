@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-25 — Mission/script vehicle randomization built and verified  
+**Last updated:** 2026-12-26 — Weighted chaotic traffic selection implemented; CI validation pending  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -61,7 +61,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | Vehicle RGB palette | Implemented in source (unverified): attempts to randomize all 128 RGB entries with vivid HSV colours | Compile; verify palette table initialization and in-game colours |
 | Sky/cloud/sun colours | Implemented in source (unverified): coherent saturated HSV palette; ambient/fog/water/exposure intentionally left alone | Compile; check field names/types and visual result across weather/time |
 | Ambient pedestrian models | Implemented in source (unverified): expands beyond civilian male/female to ambient ped types; excludes player and mission characters | Compile; test cops/gangs/roles, model compatibility and AI |
-| Cross-region traffic | Implemented in source (unverified): candidate pool considers eligible vehicle models 400–611 and asynchronously requests an unloaded candidate | Compile; test streaming, variety, memory pressure, no frozen/invisible vehicles |
+| Cross-region traffic | Implemented in source (unverified): weighted selection across cars (25%), bikes (10%), boats (15%), aircraft (15%), trains/wagons (10%), trailers/aircraft stairs (10%) and exotic/industrial vehicles (15%). Weights are configurable in rainbomizer.ini; only loaded models are selected, while one model is asynchronously requested from a rotating category. Applied before gang/dealer/normal selection; mission-forced vehicles remain authoritative. | Compile; test observed category rates, rare model streaming, train/trailer/aircraft handling, role behaviour, memory pressure and stability |
 | Traffic vehicle behaviour | Requirement: spawned vehicles should behave like original traffic until player interaction, then become normal interactive vehicles | Not yet proven; test explicitly |
 | NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
 | NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
@@ -344,3 +344,22 @@ After each meaningful action:
 - Commits: pickup category fix 42d563be6c84076872513bbbd926058f2fedc408; native NPC death-drop fix 4243ad8a6c41ab9cb50feef87b25040c8d5f91; audit update 523ec3c258ddce7782b89e8c56bb9a027f2f6672.
 - Status: implemented in source, not yet audited or compiled. This reduces duplicate-drop risk but still requires CI and in-game verification. World pickup randomization was already present; this pass corrected its category compatibility rather than adding a second system.
 - Next: run source audit and ARM64 build on the current branch head; inspect failures and fix them before calling these changes validated.
+
+
+### 2026-12-26 — Weighted chaotic traffic categories implemented
+- User reported that aircraft and boats were still rare despite broad vehicle randomization, and requested weighted percentages plus unusual drivable vehicles (train carriages, aircraft stairs and similar).
+- Re-read this map, confirmed branch head c290bd49790259cbc1e5cd0ed9ac116dbbf91138, and inspected ChooseModel, GetNewVehicleDependingOnCarModel, the traffic configuration and the Android source-audit workflow.
+- Updated overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp:
+  - Added category enable/disable and percentage settings for exotic vehicles.
+  - Added validated 0–100 integer parsing for category weights.
+- Updated overlays/sa_modern/src/Game/Control/carctrl.cpp:
+  - Added weighted selection independent of how many models exist in each category.
+  - Default distribution: cars 25%, bikes 10%, boats 15%, aircraft 15%, trains 10%, trailers 10%, exotics 15%.
+  - Applies to ambient traffic before gang/dealer/normal selection, assigning normal traffic rating; script-forced models remain authoritative.
+  - Includes known unusual/industrial vehicle IDs in a dedicated exotic pool (e.g. dumper, trashmaster, bus, tank, industrial machinery, forklift, tractor, combine, sweeper and hotdog van).
+  - Includes native train and trailer vehicle model classes, which covers train carriages and airport stairs when the game identifies them as trailer vehicles.
+  - Requests one model asynchronously from a rotating active category per traffic generation; only chooses models already loaded. Categories with no loaded models are temporarily excluded and remaining weights are renormalized.
+- Updated rainbomizer.ini.example with seven default weights and category toggles; updated source audit to check the new selector and configuration.
+- Commits: config af8acc1471457decc3d423550b9c486916267094; traffic selector d98d9858b2cef6ad2d86adb81ae9adabca8a9ded; example a10410eae5ab83ff624e00eb14c43ce3edbb41c2; audit 9aa914d84f3ea8ec72ca5c9b8e24de19a7f3aacb; parser terminator correction c461dd84109bd9ff89be21eeade1c19a4f321814.
+- Status: implemented in source; not yet compiled or tested in-game. Category frequencies are weighted among categories with loaded candidates, so actual short-session frequencies can still differ while streaming warms up. The previously reported stationary/inert aircraft issue is not fixed by this frequency change and remains a separate vehicle-AI/interaction task.
+- Next: run source audit and ARM64 build on the final branch head; inspect any failures. After a successful build, device testing must check category proportions over a sustained session, aircraft/boat interaction, trains, trailers/stairs, and crash stability.
