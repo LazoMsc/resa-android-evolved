@@ -334,3 +334,13 @@ After each meaningful action:
 
 
 
+
+
+### 2026-12-26 — Hardened partial pickup and NPC-drop systems
+- Re-read this project map and inspected the live overlay before editing.
+- overlays/sa_modern/src/Game/Control/pickups.cpp: corrected pickup randomization so weapon pickups only select weapon models and health/armour/bribe/adrenaline pickups only select from that compatible goodie group. This preserves pickup gameplay semantics and monetary/ammo expectations. Unloaded candidates are requested asynchronously; selection remains restricted to already-loaded valid models. Mission-only/special pickup types remain excluded.
+- overlays/sa_modern/src/Game/Peds/Ped.cpp: removed the extra manually spawned active-firearm pickup on death. That hook could duplicate the weapon because the engine already has CPed::CreateDeadPedWeaponPickups() for the ped's inventory. The random drop toggle now controls the engine's native bDoesntDropWeaponsWhenDead flag on the first eligible ambient-NPC death transition, preserving native handling for all inventory slots, including melee, and native ammo limits. Player and mission actors remain excluded.
+- Updated the source-audit workflow to assert the native death-drop flag instead of the removed manual pickup call.
+- Commits: pickup category fix 42d563be6c84076872513bbbd926058f2fedc408; native NPC death-drop fix 4243ad8a6c41ab9cb50feef87b25040c8d5f91; audit update 523ec3c258ddce7782b89e8c56bb9a027f2f6672.
+- Status: implemented in source, not yet audited or compiled. This reduces duplicate-drop risk but still requires CI and in-game verification. World pickup randomization was already present; this pass corrected its category compatibility rather than adding a second system.
+- Next: run source audit and ARM64 build on the current branch head; inspect failures and fix them before calling these changes validated.
