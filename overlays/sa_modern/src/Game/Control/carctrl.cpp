@@ -1523,17 +1523,38 @@ void CCarCtrl::SetUpDriverAndPassengersForVehicle(CVehicle *pNewVehicle, Int32 C
     }
 }
 
+static bool RainbomizerIsSafeMissionVehicleClass(Int32 vehicleClass)
+{
+    switch (vehicleClass)
+    {
+    case VEHICLE_TYPE_CAR:
+    case VEHICLE_TYPE_MONSTERTRUCK:
+    case VEHICLE_TYPE_QUADBIKE:
+    case VEHICLE_TYPE_HELI:
+    case VEHICLE_TYPE_PLANE:
+    case VEHICLE_TYPE_BOAT:
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+        return true;
+    default:
+        // Trains need a track consist; trailers need a tow vehicle.
+        return false;
+    }
+}
+
 static Int32 RainbomizerChooseScriptVehicleModel(Int32 originalModel)
 {
     if (!RainbomizerAndroid::GetConfig().missionVehicles)
         return originalModel;
     if (originalModel < 400 || originalModel > 611)
         return originalModel;
-    // Trains require tracks/consists and trailers expect towing hooks.
-    if (CModelInfo::IsTrainModel(originalModel) || CModelInfo::IsTrailerModel(originalModel))
-        return originalModel;
 
-    const bool wantBoat = CModelInfo::IsBoatModel(originalModel);
+    CVehicleModelInfo *originalInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(originalModel);
+    if (!originalInfo)
+        return originalModel;
+    const Int32 originalVehicleClass = originalInfo->GetVehicleClass();
+    if (!RainbomizerIsSafeMissionVehicleClass(originalVehicleClass))
+        return originalModel;
 
     std::vector<Int32> candidates;
     std::vector<Int32> loadedCandidates;
@@ -1542,24 +1563,8 @@ static Int32 RainbomizerChooseScriptVehicleModel(Int32 originalModel)
 
     for (Int32 model = 400; model <= 611; ++model)
     {
-        if (!CModelInfo::GetModelInfo(model))
-            continue;
-        if (CModelInfo::IsTrainModel(model) || CModelInfo::IsTrailerModel(model))
-            continue;
-
-        const bool isBoat = CModelInfo::IsBoatModel(model);
-        if (wantBoat != isBoat)
-            continue;
-
-        const bool isSupported = isBoat ||
-            CModelInfo::IsCarModel(model) ||
-            CModelInfo::IsBikeModel(model) ||
-            CModelInfo::IsBmxModel(model) ||
-            CModelInfo::IsQuadBikeModel(model) ||
-            CModelInfo::IsMonsterTruckModel(model) ||
-            CModelInfo::IsHeliModel(model) ||
-            CModelInfo::IsPlaneModel(model);
-        if (!isSupported)
+        CVehicleModelInfo *candidateInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
+        if (!candidateInfo || candidateInfo->GetVehicleClass() != originalVehicleClass)
             continue;
 
         candidates.push_back(model);
@@ -1567,8 +1572,9 @@ static Int32 RainbomizerChooseScriptVehicleModel(Int32 originalModel)
             loadedCandidates.push_back(model);
     }
 
-    // Script spawns are infrequent, so asynchronously request up to two random
-    // unloaded candidates to broaden variety across the session without stalling.
+    // Keep the native vehicle class so mission code receives the expected
+    // physics/controller type (plane stays plane, boat stays boat, etc.).
+    // Script spawns are infrequent, so request up to two candidates asynchronously.
     if (!candidates.empty())
     {
         for (Int32 tries = 0; tries < 2; ++tries)
