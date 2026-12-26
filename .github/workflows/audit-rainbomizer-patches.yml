@@ -80,6 +80,9 @@ jobs:
           grep -q 'GetConfig().vehicleColors' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
           grep -q 'GetConfig().randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'RainbomizerChooseTrafficVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'exoticsPercent' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'CarsPercent = 25' rainbomizer.ini.example
           grep -q 'GetConfig().timecycleColors' upstream/sa_modern/src/Game/Core/TimeCycle.cpp
           grep -q 'GetConfig().hudColors' upstream/sa_modern/src/Game/Core/Game.cpp
           grep -q 'GetVehicleColour(i)' upstream/sa_modern/src/Game/Core/Game.cpp
