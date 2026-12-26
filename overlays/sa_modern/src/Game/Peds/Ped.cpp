@@ -5172,19 +5172,16 @@ void CPed::StopPlayingHandSignal()
 
 void CPed::SetPedState(const ePedState pedState)
 {
-    // Drop a portion of an ambient NPC's active firearm exactly once, on the
-    // first transition into a death state. Mission actors and the player are excluded.
+    // Let the engine's normal death-drop routine create pickups for every
+    // inventory slot (including melee). Do not spawn a second manual pickup:
+    // that duplicated the active firearm and bypassed the engine's ammo rules.
     if ((pedState == PED_DEAD || pedState == PED_DIE) &&
         m_nPedState != PED_DEAD && m_nPedState != PED_DIE &&
         RainbomizerAndroid::GetConfig().randomPedDrops && !IsPlayer() &&
         CharCreatedBy != MISSION_CHAR &&
-        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE &&
-        CGeneral::GetRandomNumberInRange(0, 100) < 65)
-    {
-        eWeaponType droppedWeapon = GetWeapon()->GetWeaponType();
-        if (droppedWeapon >= WEAPONTYPE_PISTOL && droppedWeapon <= WEAPONTYPE_COUNTRYRIFLE)
-            CPickups::GenerateNewOne_WeaponType(GetPosition(), droppedWeapon, PICKUP_ONCE_TIMEOUT, 24, false, NULL);
-    }
+        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE)
+        m_nPedFlags.bDoesntDropWeaponsWhenDead =
+            CGeneral::GetRandomNumberInRange(0, 100) >= 65;
 
     if (pedState == PED_DEAD || pedState == PED_DIE)
     {
