@@ -10,10 +10,13 @@
 // edits take effect after the game is restarted.
 namespace RainbomizerAndroid {
 struct TrafficConfig {
-    bool enabled, cars, bikes, boats, aircraft, trains, trailers;
+    bool enabled, cars, bikes, boats, aircraft, trains, trailers, exotics;
+    int carsPercent, bikesPercent, boatsPercent, aircraftPercent, trainsPercent, trailersPercent, exoticsPercent;
     int forcedVehicleId;
-    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true),
-        aircraft(true), trains(true), trailers(true), forcedVehicleId(-1) {}
+    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true), aircraft(true),
+        trains(true), trailers(true), exotics(true), carsPercent(25), bikesPercent(10),
+        boatsPercent(15), aircraftPercent(15), trainsPercent(10), trailersPercent(10),
+        exoticsPercent(15), forcedVehicleId(-1) {}
 };
 
 struct Config {
@@ -55,6 +58,13 @@ inline bool ParseBool(const std::string& value, bool& result) {
 inline void ApplyBool(const std::string& key, const std::string& value, bool& target) {
     bool parsed = target;
     if (ParseBool(value, parsed)) target = parsed;
+}
+
+inline void ApplyPercent(const std::string& value, int& target) {
+    char* end = 0;
+    const long parsed = std::strtol(value.c_str(), &end, 10);
+    if (end != value.c_str() && end && *end == '\\0' && parsed >= 0 && parsed <= 100)
+        target = (int)parsed;
 }
 
 inline void LoadConfig(Config& cfg) {
@@ -110,6 +120,14 @@ inline void LoadConfig(Config& cfg) {
             else if (key == "aircraft") ApplyBool(key, value, cfg.traffic.aircraft);
             else if (key == "trains") ApplyBool(key, value, cfg.traffic.trains);
             else if (key == "trailers") ApplyBool(key, value, cfg.traffic.trailers);
+            else if (key == "exotics") ApplyBool(key, value, cfg.traffic.exotics);
+            else if (key == "carspercent") ApplyPercent(value, cfg.traffic.carsPercent);
+            else if (key == "bikespercent") ApplyPercent(value, cfg.traffic.bikesPercent);
+            else if (key == "boatspercent") ApplyPercent(value, cfg.traffic.boatsPercent);
+            else if (key == "aircraftpercent") ApplyPercent(value, cfg.traffic.aircraftPercent);
+            else if (key == "trainspercent") ApplyPercent(value, cfg.traffic.trainsPercent);
+            else if (key == "trailerspercent") ApplyPercent(value, cfg.traffic.trailersPercent);
+            else if (key == "exoticspercent") ApplyPercent(value, cfg.traffic.exoticsPercent);
         }
     }
 }
