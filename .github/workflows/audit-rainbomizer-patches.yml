@@ -79,6 +79,9 @@ jobs:
           set -euo pipefail
           grep -q 'GetConfig().vehicleColors' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
           grep -q 'GetConfig().randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'randomCJModel' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'randomCutsceneActors' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
+          grep -q 'actorNames\[selected\]' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
           grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseTrafficVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'exoticsPercent' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
