@@ -9,6 +9,7 @@ RandomCJModel = true
 RandomCutsceneActors = true
 ; Special role/mission NPCs remain disabled until model-identity safety is implemented.
 RandomSpecialPeds = false
+; Varies ambient NPC temperament, fleeing/cover tendencies, turn speed and combat accuracy/rate.
 RandomPedBehavior = true
 
 [Traffic]
