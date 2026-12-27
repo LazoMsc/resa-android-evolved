@@ -94,7 +94,11 @@ jobs:
           grep -q 'missionVehicles(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.missionVehicles = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'RainbomizerChooseTrafficVehicleModel(nativeModel)' upstream/sa_modern/src/Game/Control/carctrl.cpp
-          grep -q 'candidateInfo->GetVehicleClass() != originalClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'candidateInfo->GetModelType() != MI_TYPE_VEHICLE' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'case VEHICLE_TYPE_BIKE:' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'case VEHICLE_TYPE_BMX:' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'GetDefaultPedType() != originalRole' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'GetMotionAnimGroup() != originalAnimGroup' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'actorNames\[selected\]' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
           grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseTrafficVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
