@@ -575,7 +575,8 @@ void CPed::SetModelIndex(uint32 index)
         const uint32 personality = CGeneral::GetRandomNumberInRange(0, 4);
         m_nShootRate = (uint8)CGeneral::GetRandomNumberInRange(25, 76);
         m_fHeadingChangeRate *= CGeneral::GetRandomNumberInRange(80, 121) / 100.0f;
-        m_fHeadingChangeRateAccel *= CGeneral::GetRandomNumberInRange(75, 126) / 100.0f;
+        // Do not perturb m_fHeadingChangeRateAccel here: it is live turning state,
+        // not a static personality parameter, and may already have been modified by AI.
 
         switch (personality)
         {
