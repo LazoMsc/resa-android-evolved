@@ -1820,31 +1820,22 @@ static bool RainbomizerIsExoticTrafficVehicle(int32 model)
 static int32 RainbomizerChooseTrafficVehicleModel()
 {
     const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
-    enum TrafficGroup { CARS, BIKES, BOATS, AIRCRAFT, TRAINS, TRAILERS, EXOTICS, GROUP_COUNT };
+    // This selector is called by the ordinary road-traffic generator. Do not
+    // feed it aircraft, boats, trains or trailers: those require dedicated
+    // world/track/water generation and can suppress or strand road traffic.
+    enum TrafficGroup { CARS, BIKES, EXOTICS, GROUP_COUNT };
     std::vector<int32> candidates[GROUP_COUNT];
     std::vector<int32> loaded[GROUP_COUNT];
     const int weights[GROUP_COUNT] = {
         cfg.cars ? cfg.carsPercent : 0,
         cfg.bikes ? cfg.bikesPercent : 0,
-        cfg.boats ? cfg.boatsPercent : 0,
-        cfg.aircraft ? cfg.aircraftPercent : 0,
-        cfg.trains ? cfg.trainsPercent : 0,
-        cfg.trailers ? cfg.trailersPercent : 0,
         cfg.exotics ? cfg.exoticsPercent : 0
     };
 
     for (int32 model = 400; model <= 611; ++model)
     {
         int group = -1;
-        if (CModelInfo::IsTrainModel(model))
-            group = TRAINS;
-        else if (CModelInfo::IsTrailerModel(model))
-            group = TRAILERS;
-        else if (CModelInfo::IsHeliModel(model) || CModelInfo::IsPlaneModel(model))
-            group = AIRCRAFT;
-        else if (CModelInfo::IsBoatModel(model))
-            group = BOATS;
-        else if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
+        if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
             group = BIKES;
         else if (RainbomizerIsExoticTrafficVehicle(model) &&
                  (CModelInfo::IsCarModel(model) || CModelInfo::IsQuadBikeModel(model) ||
@@ -1861,9 +1852,8 @@ static int32 RainbomizerChooseTrafficVehicleModel()
             loaded[group].push_back(model);
     }
 
-    // Request one model from a rotating category each time traffic is created.
-    // This gradually streams rare categories without synchronously loading the
-    // entire vehicle catalogue or flooding the streaming queue.
+    // Request only a road-vehicle candidate. Dedicated aircraft/boat/train
+    // generators are not replaced by this ambient road-traffic hook.
     static unsigned int requestCursor = 0;
     for (int attempt = 0; attempt < GROUP_COUNT; ++attempt)
     {
