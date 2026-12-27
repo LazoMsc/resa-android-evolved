@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — analyzed user crash log; added same-animation-group filter to ambient ped model randomization; compile/runtime validation pending  
+**Last updated:** 2026-12-27 — role-safe pedestrian randomization and mixed road-traffic pools committed; audit #133 passed; CJ clothing, cutscene skeleton pairing and role-aware mission visual adaptation remain under investigation
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -508,3 +508,20 @@ After each meaningful action:
 - This is a targeted compatibility guard based on the crash stack, not a confirmed root-cause fix. It must pass source audit and Android compilation, then be tested in-game during police/gang combat and extended play. Do not claim the crash is fixed until device testing.
 - The log also shows sustained gameplay at roughly 27–60 FPS before the crash; it does not show an obvious memory-exhaustion message. The missing `models/generic/player.bmp` and localization files appear as fopen diagnostics, but the stack points to the weapon-animation path rather than proving those missing files caused the crash.
 - No APK build was started. Preserve the existing manual-only build workflow; user must explicitly start the next test build after audit/compile readiness.
+
+
+### 2026-12-27 — Restore randomization with safer Android adaptations
+- User explicitly asked to restore the gameplay variety lost by disabling CJ model swaps, cutscene actor swaps and mission vehicle substitutions; if exact PC Rainbomizer behavior is unsafe on Android, implement a compatible adaptation.
+- Re-read this project map and current source before editing.
+- Crash context remains: user's `ultimo.log` ended in `CAnimManager::BlendAnimation` → `CTaskSimpleUseGun::StartAnim` → `CCopPed::ProcessControl`. The earlier guard required matching motion animation group but did not preserve the ped model's native role.
+- `overlays/sa_modern/src/Game/Peds/Ped.cpp`, commit `71cbac30f756d61c036f889593b1b04d15ccc904`: ambient ped model candidates now must match both the original model's `GetDefaultPedType()` and `GetMotionAnimGroup()`, in addition to being a loaded ped model. This preserves role-specific model pools (civilian remains civilian, cop remains cop, gang type remains same gang type, etc.) and narrows the chance of weapon-task animation mismatch. This is a targeted compatibility improvement, not yet runtime-proven.
+- `overlays/sa_modern/src/Game/Control/carctrl.cpp`, commit `93e617816d7da80190b585643472febf0e03fba5`: ordinary civilian road traffic remains randomized only after native police/gang/dealer/script role selection, but the previous exact vehicle-class restriction was removed. The selector now chooses among loaded road-compatible cars, bikes/BMX, quads/monster trucks and exotic road vehicles using the configured 55/20/25 weights. The native factory `GetNewVehicleDependingOnCarModel` dispatches by selected model class to the correct CAutomobile/CBike/CBmx/CQuadBike/CMonsterTruck type. Boats, aircraft, trains and trailers remain excluded from this road generator because they need dedicated generation/AI paths; this does not implement them yet.
+- `.github/workflows/audit-rainbomizer-patches.yml`, commit `858dc7c5cfcbb0ef8b5c1730780865091219cd46`: replaced the obsolete exact-class traffic assertion with checks for model-type filtering, bike/BMX factory dispatch and role+animation-group ped constraints.
+- Audit run #132 (`52152003528`) failed because it started on the intermediate traffic commit before the audit assertion update; the trace showed only the stale assertion `candidateInfo->GetVehicleClass() != originalClass`. The subsequent audit run #133 (`52152018229`) on final code/audit commit `858dc7c5cfcbb0ef8b5c1730780865091219cd46` passed all stages and integration assertions.
+- No Android build or APK was started. The build workflow remains manual-only.
+- Remaining work to restore disabled features safely:
+  1. CJ: replace NPC model swapping with clothing-descriptor-based random outfits, using the existing `CPedClothesDesc` and `CClothes::RebuildPlayer` lifecycle; inspect how to enumerate valid clothing keys without corrupting shop state or losing the player's owned clothing.
+  2. Cutscenes: create a skeleton/animation compatibility whitelist for cutscene actor DFFs. Same-scene actor swapping alone is not sufficient; do not enable until actor skeletons and scene animation requirements match.
+  3. Mission vehicles: implement appearance-only swaps restricted by model class/body geometry and a per-model role denylist, while keeping the original vehicle model index, subclass, handling and collision. Audit the current visual-clump attach/release lifecycle before enabling.
+  4. Traffic: test that mixed road-class candidates preserve AI/driver creation and that ordinary traffic is visible. If the runtime report still shows no traffic, trace `CPopulation::LoadCarGroups`, `m_AppropriateLoadedCars` and streaming rather than weakening native fallbacks.
+  5. After audit, obtain a manual ARM64 build and test on the user's device; do not call the crash fixed before sustained gameplay confirms it.
