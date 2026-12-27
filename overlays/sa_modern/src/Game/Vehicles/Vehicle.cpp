@@ -113,8 +113,9 @@ void RainbomizerReleaseMissionVehicleVisual(CVehicle *vehicle)
     if (it == g_RainbomizerMissionVehicleVisuals.end())
         return;
 
-    // CVehicleModelInfo::CreateInstance already pins the source model/TXD for
-    // the cloned clump; destroying that clump balances the instance reference.
+    CVehicleModelInfo *pVisualInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(it->second);
+    if (pVisualInfo)
+        pVisualInfo->RemoveRef();
     vehicle->m_nFlags.bStreamingDontDelete = false;
     g_RainbomizerMissionVehicleVisuals.erase(it);
 }
@@ -157,6 +158,10 @@ void RainbomizerApplyMissionVehicleVisual(CVehicle *vehicle)
     RwObject *pVisualObject = pVisualInfo->CreateInstance();
     if (!pVisualObject || RwObjectGetType(pVisualObject) != rpCLUMP)
         return;
+
+    // CreateInstance's temporary reference is released before it returns, so pin
+    // the alternate model/TXD for as long as this cloned render clump is attached.
+    pVisualInfo->AddRef();
 
     // Prevent streaming from silently recreating the native mesh during this experiment.
     vehicle->m_nFlags.bStreamingDontDelete = true;
