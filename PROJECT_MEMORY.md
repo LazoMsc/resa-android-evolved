@@ -376,3 +376,15 @@ After each meaningful action:
 - Updated source audit assertions and `rainbomizer.ini.example` documentation.
 - Commits: `a9bd184a12ff17c65b10ae7e10d63c68ad7e0673` (script vehicles), `90618ccd35c6c189ace2992e3950ea1101c571fa` (generators), `ede0e81fa9f7fbe17645e74511238ed4c87edc93` (audit), `cf34e0178d1a25bf93785dfe8b96fb9bb7a91a51` (example config).
 - Status: source changes committed; latest audit/build pending. This is a compatibility-first step, not yet a guarantee for model-specific mission mechanics such as ambulance, tow-truck, firetruck or scripted vendor behavior. Those need explicit role-aware pools and in-game testing. Cutscene actor randomization remains deferred.
+
+
+
+### 2026-12-27 — Experimental render-only mission vehicle replacement
+- User approved testing the visual-only alternative to cross-class mission vehicle replacement.
+- Design: keep the spawned vehicle's native model index, concrete subclass, handling, collision and mission identity; replace only its RenderWare clump with a clone from another loaded vehicle model.
+- Added a visual override header and an overlay of the pinned upstream Vehicle.cpp to track visual-model/TXD references and use the visual model's materials for setup, dirt and environment-map rendering.
+- Updated CCarCtrl::CreateCarForScript to apply the visual replacement to both boat and non-boat script-created mission vehicles. When MissionVehicleVisuals is enabled, same-class model-ID substitution is bypassed for this path.
+- Added MissionVehicleVisuals configuration, enabled for this experiment. Candidate selection currently uses loaded vehicle clumps in model range 400–611; if none are loaded, the original appearance is retained. Other mission spawn mechanisms and generator-created parked vehicles are not yet covered.
+- The entity is marked bStreamingDontDelete to avoid streaming silently recreating the native render object while the visual override is active. Visual model references are released when the vehicle RW object is deleted.
+- Unverified risks: driver/passenger seat placement, model dimensions, light/component hierarchies, upgrades, and side effects of the streaming flag. This is a controlled prototype, not a validated 100% solution.
+- Next: run source audit and ARM64 build; fix compile/integration errors before device testing.
