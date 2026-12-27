@@ -22,11 +22,11 @@ struct TrafficConfig {
 struct Config {
     TrafficConfig traffic;
     bool randomPeds, randomSpecialPeds, randomPedBehavior, randomPedWeapons, randomPedDrops, vehicleColors;
-    bool missionVehicles, missionsRandom, missionItems;
+    bool missionVehicles, missionVehicleVisuals, missionsRandom, missionItems;
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
     bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
     Config() : randomPeds(true), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
-        missionVehicles(true), missionsRandom(true), missionItems(true),
+        missionVehicles(true), missionVehicleVisuals(true), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
         fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
 };
@@ -98,6 +98,7 @@ inline void LoadConfig(Config& cfg) {
         } else if (section == "vehicles") {
             if (key == "vehiclecolors") ApplyBool(key, value, cfg.vehicleColors);
             else if (key == "missionvehicles") ApplyBool(key, value, cfg.missionVehicles);
+            else if (key == "missionvehiclevisuals") ApplyBool(key, value, cfg.missionVehicleVisuals);
         } else if (section == "missions") {
             if (key == "missionsrandom") ApplyBool(key, value, cfg.missionsRandom);
             else if (key == "missionitems") ApplyBool(key, value, cfg.missionItems);
