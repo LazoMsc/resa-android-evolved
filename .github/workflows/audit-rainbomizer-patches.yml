@@ -95,6 +95,10 @@ jobs:
           grep -q 'bDoesntDropWeaponsWhenDead' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'randomPedWeapons' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'randomPedDrops' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'randomPedBehavior' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'bFleeWhenStanding' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'bCrouchWhenScared' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'm_nShootingAccuracy = ' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'RequestModel(requested, 0)' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseScriptVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Control/carctrl.cpp
