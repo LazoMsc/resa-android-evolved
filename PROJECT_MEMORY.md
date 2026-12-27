@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — role-safe pedestrian randomization and mixed road-traffic pools committed; audit #133 passed; CJ clothing, cutscene skeleton pairing and role-aware mission visual adaptation remain under investigation
+**Last updated:** 2026-12-27 — role-safe NPCs, mixed road traffic, native boat randomization and same-class mission vehicle visuals implemented; source audit #144 passed; compile/device validation pending
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -525,3 +525,23 @@ After each meaningful action:
   3. Mission vehicles: implement appearance-only swaps restricted by model class/body geometry and a per-model role denylist, while keeping the original vehicle model index, subclass, handling and collision. Audit the current visual-clump attach/release lifecycle before enabling.
   4. Traffic: test that mixed road-class candidates preserve AI/driver creation and that ordinary traffic is visible. If the runtime report still shows no traffic, trace `CPopulation::LoadCarGroups`, `m_AppropriateLoadedCars` and streaming rather than weakening native fallbacks.
   5. After audit, obtain a manual ARM64 build and test on the user's device; do not call the crash fixed before sustained gameplay confirms it.
+
+
+### 2026-12-27 — Mission-vehicle appearance adaptation and native water-traffic randomization
+- Continued the user's instruction to restore gameplay variety using Android-safe adaptations rather than simply leaving risky systems disabled.
+- Mission vehicles: kept physical model-index substitutions disabled (`missionVehicles=false`) because scripts can test exact model IDs. Enabled an independent render-only mode (`missionVehicleVisuals=true`) for script-created vehicles:
+  - `overlays/sa_modern/src/Game/Vehicles/Vehicle.cpp`, commit `1e0cd22ce34f7e9a2419e2677fe71c967fdc575a`: visual candidates are restricted to the same vehicle class as the original; only supported car, monster truck, quad, helicopter, plane, boat, bike and BMX classes are allowed. The actual vehicle retains its original model index, subclass, collision and handling.
+  - `overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp`, commit `23e1a66095320bce58af06050ff698bd02dee331`: visual-only mission mode defaults on; physical model swaps remain hard-disabled.
+  - `rainbomizer.ini.example`, commit `1ae2462897c1b2a06e0d323b6fea62c60a885661`: documents the separate modes.
+  - `overlays/sa_modern/src/Game/Control/carctrl.cpp`, commit `c060178ac9ce2ef2084f7d33f2abb077b7f9cd92`: removed the visual override from ambient traffic creation; added it after world insertion for script-created boats and vehicles. Thus ordinary traffic is not accidentally routed through the mission visual-clump path.
+  - Audit workflow updated in commit `0188198ead20b3729f839152e53fee69506d48bc`. Intermediate audit #138 failed only because the check expected the script car hook before it was added; final audit below validates the corrected hooks.
+- Traffic: ordinary civilian road traffic still preserves native police/gang/dealer/script selection, but its replacement pool now mixes road-compatible cars, bikes/BMX, quads, monster trucks and exotics. The native factory chooses the correct vehicle subclass from the selected model. Boats are handled separately by the native water-path generator:
+  - `CCarCtrl::ChooseBoatModel` now optionally selects a loaded model from all registered boat models, requests one more asynchronously for future spawns, and falls back to the native selected boat when no alternate is loaded. This keeps the native `CBoat` path and limits randomization to actual water traffic.
+  - Code commit `34eec0fa9f0e08e56962ec70bc4486435590c5ec`; default config commit `82ae570204e43b4a08761b534f59204f08e4d5ca`; example INI commit `196096c64916b12c5da6d1f7bda88e3268823f19`; audit assertions commit `678dbec636716d8d248b8aaa79711dcf63e171b4`.
+- Final source audit run #144 (`52152682233`) on commit `678dbec636716d8d248b8aaa79711dcf63e171b4` passed all stages and integration assertions. Earlier #135–#138 failures were traced to stale audit assertions during the multi-commit change sequence; the final audit validates the current code.
+- No Android compile, APK or device test has been performed for these new changes. The visual-only mission implementation and mixed-class traffic require runtime validation. Do not describe them as working until tested on the user's device.
+- Still not restored:
+  - CJ's full NPC skin swap remains disabled because NPC clumps are incompatible with the player's clothing-built model. A clothing-descriptor random outfit adaptation needs a safe, non-invasive way to enumerate valid clothing entries without disrupting shop state.
+  - Cutscene actor swaps remain disabled pending a real skeleton/animation compatibility whitelist. Same-scene actor replacement alone is insufficient.
+  - Ambient planes/helicopters and trains/trailers are not added to the road traffic selector. Boats now use the native water path; aircraft need a dedicated AI spawn path and must not be injected into road traffic.
+- Next: audit the visual-clump attach/release lifecycle and check that the new script hooks run only after the entity is world-inserted; then prepare a manual ARM64 build for user testing. The build workflow remains `workflow_dispatch` only, and the available GitHub connection cannot dispatch it. No auto-build-on-push changes.
