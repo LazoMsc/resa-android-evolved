@@ -565,6 +565,47 @@ void CPed::SetModelIndex(uint32 index)
 
     SetPedDefaultDecisionMaker();
 
+    // Vary only per-instance ambient-ped tendencies. Keep the ped's native
+    // type, acquaintance table and decision maker so police/gang/mission roles
+    // retain their original relationships and scripted behaviour.
+    if (RainbomizerAndroid::GetConfig().randomPedBehavior && !IsPlayer() &&
+        CharCreatedBy != MISSION_CHAR &&
+        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE)
+    {
+        const uint32 personality = CGeneral::GetRandomNumberInRange(0, 4);
+        m_nShootRate = (uint8)CGeneral::GetRandomNumberInRange(25, 76);
+        m_fHeadingChangeRate *= CGeneral::GetRandomNumberInRange(80, 121) / 100.0f;
+        m_fHeadingChangeRateAccel *= CGeneral::GetRandomNumberInRange(75, 126) / 100.0f;
+
+        switch (personality)
+        {
+        case 0: // Timid: prefers escaping and taking cover.
+            m_nShootingAccuracy = (uint8)CGeneral::GetRandomNumberInRange(20, 46);
+            m_nPedFlags.bFleeWhenStanding = true;
+            m_nPedFlags.bCrouchWhenScared = true;
+            m_nPedFlags.bCrouchWhenShooting = true;
+            break;
+        case 1: // Cautious: defensive, but not automatically afraid.
+            m_nShootingAccuracy = (uint8)CGeneral::GetRandomNumberInRange(40, 66);
+            m_nPedFlags.bFleeWhenStanding = false;
+            m_nPedFlags.bCrouchWhenScared = true;
+            m_nPedFlags.bCrouchWhenShooting = true;
+            break;
+        case 2: // Aggressive: stands ground and is more accurate.
+            m_nShootingAccuracy = (uint8)CGeneral::GetRandomNumberInRange(60, 91);
+            m_nPedFlags.bFleeWhenStanding = false;
+            m_nPedFlags.bCrouchWhenScared = false;
+            m_nPedFlags.bCrouchWhenShooting = false;
+            break;
+        default: // Reckless: stands ground, but is less controlled.
+            m_nShootingAccuracy = (uint8)CGeneral::GetRandomNumberInRange(20, 56);
+            m_nPedFlags.bFleeWhenStanding = false;
+            m_nPedFlags.bCrouchWhenScared = false;
+            m_nPedFlags.bCrouchWhenShooting = false;
+            break;
+        }
+    }
+
     if (CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_BUSINESS) ||
         CPopCycle::IsPedInGroup(GetModelIndex(), POPCYCLE_GROUP_CASUAL_RICH))
         m_MoneyCarried = 20 + CGeneral::GetRandomNumber() % 50;
