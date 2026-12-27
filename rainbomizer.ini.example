@@ -15,7 +15,7 @@ RandomPedBehavior = true
 [Traffic]
 Cars = true
 Bikes = true
-Boats = false
+Boats = true
 Aircraft = false
 Trains = false
 Trailers = false
@@ -23,11 +23,11 @@ Exotics = true
 
 ; Category weights are percentages and are normalized automatically.
 ; Road traffic currently supports only road-compatible cars and bikes.
-; Boats, aircraft, trains and trailers are disabled here until dedicated
-; native generation hooks are implemented and validated.
+; Boats use the native water-traffic generator and can be randomized safely.
+; Aircraft, trains and trailers remain disabled until dedicated native generators are implemented.
 CarsPercent = 55
 BikesPercent = 20
-BoatsPercent = 0
+BoatsPercent = 100
 AircraftPercent = 0
 TrainsPercent = 0
 TrailersPercent = 0
