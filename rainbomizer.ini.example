@@ -5,6 +5,8 @@
 [General]
 RandomTraffic = true
 RandomPeds = true
+RandomCJModel = true
+RandomCutsceneActors = true
 ; Special role/mission NPCs remain disabled until model-identity safety is implemented.
 RandomSpecialPeds = false
 RandomPedBehavior = true
@@ -56,7 +58,7 @@ TimecycleColors = true
 RandomPickups = true
 
 ; IMPORTANT:
-; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance), RandomCJModel, RandomCutsceneActors,
+; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance), RandomCJModel, RandomCutsceneActors, RandomCJModel, RandomCutsceneActors,
 ; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles, MissionVehicleVisuals,
 ; RandomPickups, HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
