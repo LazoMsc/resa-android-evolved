@@ -10,6 +10,7 @@
 #include <vector>
 #include <cstdlib>
 #include "rainbomizer_android_config.hpp"
+#include "rainbomizer_mission_vehicle_visual.hpp"
 #include "../Core/Debug.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"
@@ -1337,7 +1338,8 @@ void CCarCtrl::GenerateOneRandomCar()
                     ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pNewVehicle->GetModelIndex()))
                         ->ChooseVehicleColour(pNewVehicle->m_colour1, pNewVehicle->m_colour2, pNewVehicle->m_colour3,
                                               pNewVehicle->m_colour4, 1);
-                    CWorld::Add(pNewVehicle);
+                    RainbomizerApplyMissionVehicleVisual(pNewVehicle);
+        CWorld::Add(pNewVehicle);
 
                     if (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE ||
                         pNewVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)  // tractor, combine
@@ -1544,7 +1546,7 @@ static bool RainbomizerIsSafeMissionVehicleClass(Int32 vehicleClass)
 
 static Int32 RainbomizerChooseScriptVehicleModel(Int32 originalModel)
 {
-    if (!RainbomizerAndroid::GetConfig().missionVehicles)
+    if (!RainbomizerAndroid::GetConfig().missionVehicles || RainbomizerAndroid::GetConfig().missionVehicleVisuals)
         return originalModel;
     if (originalModel < 400 || originalModel > 611)
         return originalModel;
@@ -1633,6 +1635,7 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 
         pNewBoat->AutoPilot.bWaitForValidNodes = true;
 
+        RainbomizerApplyMissionVehicleVisual(pNewBoat);
         CWorld::Add(pNewBoat);
 
         if (bAddToMissionCleanup)
