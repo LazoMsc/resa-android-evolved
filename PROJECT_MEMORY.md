@@ -6,7 +6,7 @@
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
-**Current status:** Earlier source audit/build `51862048662` / `51862048675` succeeded on commit `41fd6f190aa1b29b0f8984a439fb2555aade5641`, but subsequent stabilization commits are source-only and not compiled. Latest audit attempts #122–#124 failed at integration assertions; the exact failing check was an INI example value inconsistent with the hard-disabled mission vehicle config. Corrected in commit `4289a6337a3c5b2fa28f44d0c7118dd19d226eea`; audit workflow path filters now include `rainbomizer.ini.example` (commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`). Awaiting fresh audit. No APK requested or started.
+**Current status:** Earlier source audit/build `51862048662` / `51862048675` succeeded on commit `41fd6f190aa1b29b0f8984a439fb2555aade5641`, but subsequent stabilization commits are source-only and not compiled. Latest audit attempts #122–#124 failed at integration assertions; the exact failing check was an INI example value inconsistent with the hard-disabled mission vehicle config. Corrected in commit `4289a6337a3c5b2fa28f44d0c7118dd19d226eea`; audit workflow path filters now include `rainbomizer.ini.example` (commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`). Source audit #129 (`52147980676`) passed on commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`; no Android build was started. No APK requested.
 
 ---
 
@@ -483,3 +483,10 @@ After each meaningful action:
 - Found the audit workflow path filters did not include `rainbomizer.ini.example`, so future config-example-only changes could silently skip CI. Added that file to both pull-request and push path filters in `.github/workflows/audit-rainbomizer-patches.yml`, commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`.
 - The workflow file change should trigger a push audit on `rainbomizer-next-phase`; this is source audit only. No Android package/build workflow was started.
 - Next: inspect the fresh audit result and fix any further exact assertion failures; only after a clean audit continue code review/compile planning. Runtime traffic restoration and mission behaviour still require a separately authorized APK and device test.
+
+### 2026-12-27 — Fresh audit passed; traffic selector reviewed
+- Source audit run #129 (`52147980676`) completed successfully on commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`; the `audit-source-integration` job passed all integration assertions, including the previously failing mission vehicle INI check.
+- Reviewed the live `CCarCtrl::ChooseModel`, `RainbomizerChooseTrafficVehicleModel` and `GenerateOneRandomCar` paths. The randomizer is called only after the native civilian model has been selected; it returns a compatible loaded candidate or falls back to the original native model. A selector failure (`-1`) is explicitly not propagated by `ChooseModel`; it returns `nativeModel` instead. Therefore the current replacement selector alone does not reveal a direct path that suppresses vehicle creation.
+- The current traffic code keeps native dealer/gang/police/script-forced roles intact and filters replacements to the exact native vehicle class. This is source review only; it does not prove traffic has returned in-game.
+- Next investigation: trace how `CPopulation::m_AppropriateLoadedCars` is populated and how `GenerateOneRandomCar` handles the native model/rating before vehicle creation. Check for any overlay edits affecting list population, model streaming or creation. Do not weaken class/role safeguards without evidence.
+- Audit only was run. Android build remains manual-only and was not started; no new APK was generated.
