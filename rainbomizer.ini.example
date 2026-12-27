@@ -35,10 +35,10 @@ ExoticsPercent = 25
 
 [Vehicles]
 VehicleColors = true
-; Mission vehicles randomize within their original vehicle class to preserve mission controls.
+; Physical mission vehicle model swaps stay off because scripts may check exact model IDs.
 MissionVehicles = false
-; Experimental render-only replacement is disabled until visual compatibility is validated.
-MissionVehicleVisuals = false
+; Script-created mission vehicles get a same-class visual-only model; original handling/collision stay intact.
+MissionVehicleVisuals = true
 
 [Missions]
 MissionsRandom = true
@@ -61,6 +61,6 @@ RandomPickups = true
 
 ; IMPORTANT:
 ; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance), RandomPedBehavior, RandomPedWeapons, RandomPedDrops, VehicleColors; CJ/cutscene and mission-vehicle model swaps are forcibly disabled for stability.
-; RandomPedWeapons, RandomPedDrops, VehicleColors; mission vehicle swaps are currently safety-disabled.
+; RandomPedWeapons, RandomPedDrops, VehicleColors; physical mission vehicle swaps are disabled; same-class mission vehicle visual swaps are enabled.
 ; RandomPickups, HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
