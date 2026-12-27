@@ -1819,12 +1819,13 @@ static bool RainbomizerIsExoticTrafficVehicle(int32 model)
 
 static int32 RainbomizerChooseTrafficVehicleModel(int32 originalModel)
 {
-    // Keep the concrete vehicle class selected by the native population cycle.
-    // The road generator must not unexpectedly switch a car slot to a bike (or vice versa).
-    CVehicleModelInfo *originalInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(originalModel);
-    if (!originalInfo)
+    // This hook runs only for ordinary civilian road traffic, after native
+    // police/gang/dealer/script roles have already been selected. The native
+    // factory below dispatches to CAutomobile, CBike, CBmx, CQuadBike or
+    // CMonsterTruck from the selected model, so road-compatible classes can
+    // be mixed safely here instead of being trapped in the native class.
+    if (!CModelInfo::GetModelInfo(originalModel))
         return -1;
-    const int32 originalClass = originalInfo->GetVehicleClass();
 
     const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
     // This selector is called by the ordinary road-traffic generator. Do not
@@ -1842,7 +1843,7 @@ static int32 RainbomizerChooseTrafficVehicleModel(int32 originalModel)
     for (int32 model = 400; model <= 611; ++model)
     {
         CVehicleModelInfo *candidateInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
-        if (!candidateInfo || candidateInfo->GetVehicleClass() != originalClass)
+        if (!candidateInfo || candidateInfo->GetModelType() != MI_TYPE_VEHICLE)
             continue;
 
         int group = -1;
