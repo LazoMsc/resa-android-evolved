@@ -24,6 +24,8 @@ EXPECTED = {
     "src/Game/Renderer/Coronas.cpp",
     "src/Game/Peds/Ped.cpp",
     "src/Game/Vehicles/cargen.cpp",
+    "src/Game/Vehicles/Vehicle.cpp",
+    "src/Game/Control/rainbomizer_mission_vehicle_visual.hpp",
     "src/Game/Control/pickups.cpp",
 }
 
