@@ -1905,20 +1905,6 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
         }
     }
 
-    // Randomize all ambient traffic roles, not only the normal civilian
-    // branch. Mission-forced vehicles remain authoritative. The selected
-    // vehicle's real class is used by GetNewVehicleDependingOnCarModel().
-    const RainbomizerAndroid::TrafficConfig& trafficCfg = RainbomizerAndroid::GetTrafficConfig();
-    if (trafficCfg.enabled && CTheScripts::ForceRandomCarModel == -1)
-    {
-        const int32 randomizedModel = RainbomizerChooseTrafficVehicleModel();
-        if (randomizedModel >= 0)
-        {
-            *CarRating = CARRATING_NORMAL;
-            return randomizedModel;
-        }
-    }
-
     float Random = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
 
     if (Random < float(CPopCycle::m_NumDealers_Cars) / Total && !CCheat::IsCheatActive(CCheat::GANGLAND_CHEAT))
@@ -2005,7 +1991,20 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
             return CTheScripts::ForceRandomCarModel;
         }
 
-        return CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
+        const int32 nativeModel = CPopulation::m_AppropriateLoadedCars.PickRandomCar(true, false);
+        if (nativeModel < 0)
+            return nativeModel;
+
+        // Preserve the native role selection above. Only replace ordinary
+        // civilian road traffic after the engine has selected its normal slot.
+        const RainbomizerAndroid::TrafficConfig& trafficCfg = RainbomizerAndroid::GetTrafficConfig();
+        if (trafficCfg.enabled && CTheScripts::ForceRandomCarModel == -1)
+        {
+            const int32 randomizedModel = RainbomizerChooseTrafficVehicleModel();
+            if (randomizedModel >= 0)
+                return randomizedModel;
+        }
+        return nativeModel;
     }
 
     return -1;
