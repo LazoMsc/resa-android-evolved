@@ -2,11 +2,11 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — traffic class-preservation and mission-vehicle safety gates committed; source audit pending; no new APK requested  
+**Last updated:** 2026-12-27 — corrected mission-vehicle example default and audit path filter; fresh source audit pending; no APK requested  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
-**Current status:** Source audit (`51862048662`) and Android ARM64 build (`51862048675`) both succeeded on commit `41fd6f190aa1b29b0f8984a439fb2555aade5641` (includes mission/script vehicle & car-generator randomization, 10 overlay files); APK artifact `17878172823` downloaded and SHA-256 verified. Device/runtime testing remains pending.
+**Current status:** Earlier source audit/build `51862048662` / `51862048675` succeeded on commit `41fd6f190aa1b29b0f8984a439fb2555aade5641`, but subsequent stabilization commits are source-only and not compiled. Latest audit attempts #122–#124 failed at integration assertions; the exact failing check was an INI example value inconsistent with the hard-disabled mission vehicle config. Corrected in commit `4289a6337a3c5b2fa28f44d0c7118dd19d226eea`; audit workflow path filters now include `rainbomizer.ini.example` (commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`). Awaiting fresh audit. No APK requested or started.
 
 ---
 
@@ -475,3 +475,11 @@ After each meaningful action:
 - Source audit run 52146578228 failed in the final integration-assertion step after all earlier steps passed. The job log did not identify the failed grep because the workflow did not trace individual commands. Added shell tracing to the integration assertion step so the next run reports the exact failing assertion; no audit success is claimed.
 - Commit: NPC state safety and audit trace commits are recorded in GitHub after this entry is updated. No APK build was started.
 - Next: inspect the traced audit failure, correct only the failing assertion or source integration issue, then wait for a clean audit. Continue source review; runtime validation still requires a user device test and a separately authorized APK.
+
+### 2026-12-27 — Corrected traced source-audit failure
+- Inspected the traced log for audit run #124 (`52146734507`). All upstream fetch, patch validation, Asset Inspector and overlay installation stages passed; the final integration check failed specifically at `grep -q 'MissionVehicles = false' rainbomizer.ini.example`.
+- Root cause confirmed in the live branch: `rainbomizer_android_config.hpp` initializes and forcibly gates both `missionVehicles` and `missionVehicleVisuals` to false after INI parsing, but `rainbomizer.ini.example` still advertised `MissionVehicles = true`. This was a real documentation/config-example mismatch, not a missing source hook.
+- Corrected `rainbomizer.ini.example` to `MissionVehicles = false` in commit `4289a6337a3c5b2fa28f44d0c7118dd19d226eea`.
+- Found the audit workflow path filters did not include `rainbomizer.ini.example`, so future config-example-only changes could silently skip CI. Added that file to both pull-request and push path filters in `.github/workflows/audit-rainbomizer-patches.yml`, commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`.
+- The workflow file change should trigger a push audit on `rainbomizer-next-phase`; this is source audit only. No Android package/build workflow was started.
+- Next: inspect the fresh audit result and fix any further exact assertion failures; only after a clean audit continue code review/compile planning. Runtime traffic restoration and mission behaviour still require a separately authorized APK and device test.
