@@ -1817,8 +1817,15 @@ static bool RainbomizerIsExoticTrafficVehicle(int32 model)
     }
 }
 
-static int32 RainbomizerChooseTrafficVehicleModel()
+static int32 RainbomizerChooseTrafficVehicleModel(int32 originalModel)
 {
+    // Keep the concrete vehicle class selected by the native population cycle.
+    // The road generator must not unexpectedly switch a car slot to a bike (or vice versa).
+    CVehicleModelInfo *originalInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(originalModel);
+    if (!originalInfo)
+        return -1;
+    const int32 originalClass = originalInfo->GetVehicleClass();
+
     const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
     // This selector is called by the ordinary road-traffic generator. Do not
     // feed it aircraft, boats, trains or trailers: those require dedicated
@@ -1834,6 +1841,10 @@ static int32 RainbomizerChooseTrafficVehicleModel()
 
     for (int32 model = 400; model <= 611; ++model)
     {
+        CVehicleModelInfo *candidateInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
+        if (!candidateInfo || candidateInfo->GetVehicleClass() != originalClass)
+            continue;
+
         int group = -1;
         if (CModelInfo::IsBikeModel(model) || CModelInfo::IsBmxModel(model))
             group = BIKES;
@@ -2000,7 +2011,7 @@ int32 CCarCtrl::ChooseModel(int32 *CarRating)
         const RainbomizerAndroid::TrafficConfig& trafficCfg = RainbomizerAndroid::GetTrafficConfig();
         if (trafficCfg.enabled && CTheScripts::ForceRandomCarModel == -1)
         {
-            const int32 randomizedModel = RainbomizerChooseTrafficVehicleModel();
+            const int32 randomizedModel = RainbomizerChooseTrafficVehicleModel(nativeModel);
             if (randomizedModel >= 0)
                 return randomizedModel;
         }
