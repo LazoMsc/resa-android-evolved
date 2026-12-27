@@ -5,8 +5,8 @@
 [General]
 RandomTraffic = true
 RandomPeds = true
-RandomCJModel = true
-RandomCutsceneActors = true
+RandomCJModel = false
+RandomCutsceneActors = false
 ; Special role/mission NPCs remain disabled until model-identity safety is implemented.
 RandomSpecialPeds = false
 ; Varies ambient NPC temperament, fleeing/cover tendencies, turn speed and combat accuracy/rate.
@@ -15,22 +15,23 @@ RandomPedBehavior = true
 [Traffic]
 Cars = true
 Bikes = true
-Boats = true
-Aircraft = true
-Trains = true
-Trailers = true
+Boats = false
+Aircraft = false
+Trains = false
+Trailers = false
 Exotics = true
 
 ; Category weights are percentages and are normalized automatically.
-; Defaults: cars 25, bikes 10, boats 15, aircraft 15, trains 10,
-; trailers 10, exotics 15. Categories with no loaded models are skipped.
-CarsPercent = 25
-BikesPercent = 10
-BoatsPercent = 15
-AircraftPercent = 15
-TrainsPercent = 10
-TrailersPercent = 10
-ExoticsPercent = 15
+; Road traffic currently supports only road-compatible cars and bikes.
+; Boats, aircraft, trains and trailers are disabled here until dedicated
+; native generation hooks are implemented and validated.
+CarsPercent = 55
+BikesPercent = 20
+BoatsPercent = 0
+AircraftPercent = 0
+TrainsPercent = 0
+TrailersPercent = 0
+ExoticsPercent = 25
 
 [Vehicles]
 VehicleColors = true
@@ -59,7 +60,7 @@ TimecycleColors = true
 RandomPickups = true
 
 ; IMPORTANT:
-; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance), RandomCJModel, RandomCutsceneActors, RandomCJModel, RandomCutsceneActors,
+; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance), RandomCJModel, RandomCutsceneActors,
 ; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles, MissionVehicleVisuals,
 ; RandomPickups, HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
