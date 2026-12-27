@@ -21,11 +21,11 @@ struct TrafficConfig {
 
 struct Config {
     TrafficConfig traffic;
-    bool randomPeds, randomSpecialPeds, randomPedBehavior, randomPedWeapons, randomPedDrops, vehicleColors;
+    bool randomPeds, randomCJModel, randomCutsceneActors, randomSpecialPeds, randomPedBehavior, randomPedWeapons, randomPedDrops, vehicleColors;
     bool missionVehicles, missionVehicleVisuals, missionsRandom, missionItems;
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
     bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
-    Config() : randomPeds(true), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
+    Config() : randomPeds(true), randomCJModel(true), randomCutsceneActors(true), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
         missionVehicles(true), missionVehicleVisuals(true), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
         fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
@@ -91,6 +91,8 @@ inline void LoadConfig(Config& cfg) {
         if (section == "general") {
             if (key == "randomtraffic") ApplyBool(key, value, cfg.traffic.enabled);
             else if (key == "randompeds") ApplyBool(key, value, cfg.randomPeds);
+            else if (key == "randomcjmodel") ApplyBool(key, value, cfg.randomCJModel);
+            else if (key == "randomcutsceneactors") ApplyBool(key, value, cfg.randomCutsceneActors);
             else if (key == "randomspecialpeds") ApplyBool(key, value, cfg.randomSpecialPeds);
             else if (key == "randompedbehavior") ApplyBool(key, value, cfg.randomPedBehavior);
             else if (key == "randompedweapons") ApplyBool(key, value, cfg.randomPedWeapons);
