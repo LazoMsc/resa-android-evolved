@@ -116,6 +116,7 @@ void RainbomizerReleaseMissionVehicleVisual(CVehicle *vehicle)
     CVehicleModelInfo *pVisualInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(it->second);
     if (pVisualInfo)
         pVisualInfo->RemoveRef();
+    vehicle->m_nFlags.bStreamingDontDelete = false;
     g_RainbomizerMissionVehicleVisuals.erase(it);
 }
 
