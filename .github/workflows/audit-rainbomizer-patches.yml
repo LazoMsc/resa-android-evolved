@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -q 'GetConfig().vehicleColors' upstream/sa_modern/src/Game/ModelInfo/VehicleModelInfo.cpp
-          grep -q 'GetConfig().randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
+          grep -q 'rainConfig.randomPeds' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'randomCJModel' upstream/sa_modern/src/Game/Peds/Ped.cpp
           grep -q 'randomCutsceneActors' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
           grep -q 'actorNames\[selected\]' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
