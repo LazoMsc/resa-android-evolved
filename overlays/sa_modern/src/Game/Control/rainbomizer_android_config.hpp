@@ -26,7 +26,7 @@ struct Config {
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
     bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
     Config() : randomPeds(true), randomCJModel(false), randomCutsceneActors(false), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
-        missionVehicles(false), missionVehicleVisuals(false), missionsRandom(true), missionItems(true),
+        missionVehicles(false), missionVehicleVisuals(true), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
         fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
 };
