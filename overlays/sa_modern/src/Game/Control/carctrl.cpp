@@ -1634,8 +1634,8 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
 
         pNewBoat->AutoPilot.bWaitForValidNodes = true;
 
-        RainbomizerApplyMissionVehicleVisual(pNewBoat);
         CWorld::Add(pNewBoat);
+        RainbomizerApplyMissionVehicleVisual(pNewBoat);
 
         if (bAddToMissionCleanup)
         {
@@ -1699,6 +1699,7 @@ CVehicle *CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
         }
 
         CWorld::Add(pNewVehicle);
+        RainbomizerApplyMissionVehicleVisual(pNewVehicle);
 
         if (bAddToMissionCleanup)
         {
