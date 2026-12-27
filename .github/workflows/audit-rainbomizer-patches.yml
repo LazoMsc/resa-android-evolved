@@ -86,7 +86,10 @@ jobs:
           grep -q 'randomCutsceneActors' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
           grep -q 'randomCJModel(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'randomCutsceneActors(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
-          grep -q 'boats(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'boats(true)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'boatsPercent(100)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'CModelInfo::IsBoatModel(model)' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'CCarCtrl::ChooseBoatModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'aircraft(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.randomCJModel = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.randomCutsceneActors = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
@@ -133,6 +136,8 @@ jobs:
           grep -q 'pVisualInfo->RemoveRef()' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'missionVehicleVisuals' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'MissionVehicleVisuals = true' rainbomizer.ini.example
+          grep -q 'Boats = true' rainbomizer.ini.example
+          grep -q 'BoatsPercent = 100' rainbomizer.ini.example
           grep -q 'RainbomizerIsSafeMissionVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'candidateInfo->GetVehicleClass() != originalVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseGeneratorVehicleModel' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
