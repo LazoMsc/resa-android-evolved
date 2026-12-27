@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — regression safety gates committed; source audit retry pending; no new APK requested  
+**Last updated:** 2026-12-27 — regression safety gates committed; audit #122 passed and #123 is checking the latest traffic-role correction; no new APK requested  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -449,3 +449,12 @@ After each meaningful action:
 - Current branch head at this update: `622fc6ed0ac2edf6c3892eaf7594387369a1ddab`.
 - Source audit for the final head has not yet been observed; commit `a7377cab4e1219e40563cf0c1256d5990fcf0c54` did pass audit run `52146088773` (#118), but that run predates the config hard-gate changes. Run #119 is a known audit failure due only to the stale 25% assertion, not a compiler failure.
 - No Android build has been started. Next: confirm a fresh source audit for the final head, then inspect/compile only after audit passes. No APK until the user explicitly requests another test build.
+
+
+### 2026-12-27 — Preserve native traffic role selection
+- Further inspected `CCarCtrl::GenerateOneRandomCar` and `CCarCtrl::ChooseModel` after the initial road-class restriction. The randomizer was overriding the engine's role selection at the top of `ChooseModel`, replacing dealer, gang and cop vehicle slots with civilian traffic and forcing `CARRATING_NORMAL`. This was unnecessarily invasive and could break the native traffic generation/role pipeline.
+- Updated `overlays/sa_modern/src/Game/Control/carctrl.cpp`: the engine now chooses its native vehicle role first; randomization is applied only to the ordinary civilian return path after a valid native civilian model has been selected. Gang, dealer, police and script-forced selections are left intact. The replacement selector still filters out aircraft, boats, trains and trailers from the road generator and uses only compatible road vehicles.
+- Commit: `31383df30d0a4498116d9a758c3fa91efc4fafdd`.
+- Latest source audit run #123 (`52146329570`) is queued/in progress for this commit. The preceding audit #122 (`52146232075`) passed all steps, including new hard safety assertions for disabled CJ/cutscene swaps and unsupported traffic categories.
+- This is a code-level correction aimed at preserving normal traffic; it does not prove that traffic is restored until an Android build is tested in-game.
+- No APK/build workflow started. Next: wait for audit #123, inspect the mission vehicle visual override and script/generator randomization for further risky render/model substitutions, and keep packaging disabled until user explicitly requests another test APK.
