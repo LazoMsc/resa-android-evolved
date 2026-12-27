@@ -1338,7 +1338,6 @@ void CCarCtrl::GenerateOneRandomCar()
                     ((CVehicleModelInfo *)CModelInfo::GetModelInfo(pNewVehicle->GetModelIndex()))
                         ->ChooseVehicleColour(pNewVehicle->m_colour1, pNewVehicle->m_colour2, pNewVehicle->m_colour3,
                                               pNewVehicle->m_colour4, 1);
-                    RainbomizerApplyMissionVehicleVisual(pNewVehicle);
         CWorld::Add(pNewVehicle);
 
                     if (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE ||
