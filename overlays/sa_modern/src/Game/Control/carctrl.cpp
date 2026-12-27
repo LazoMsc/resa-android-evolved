@@ -2039,7 +2039,37 @@ int32 CCarCtrl::ChooseCarModelToLoad(int32 CarGroup)
 
 int32 CCarCtrl::ChooseBoatModel()
 {
-    return CPopulation::m_LoadedBoats.PickLeastUsedModel(1);
+    const int32 nativeModel = CPopulation::m_LoadedBoats.PickLeastUsedModel(1);
+    const RainbomizerAndroid::TrafficConfig& cfg = RainbomizerAndroid::GetTrafficConfig();
+    if (nativeModel < 0 || !cfg.enabled || !cfg.boats || cfg.boatsPercent <= 0 ||
+        CGeneral::GetRandomNumberInRange(0, 100) >= cfg.boatsPercent)
+        return nativeModel;
+
+    std::vector<int32> loadedBoats;
+    std::vector<int32> allBoats;
+    for (int32 model = 400; model <= 611; ++model)
+    {
+        if (!CModelInfo::IsBoatModel(model) || !CModelInfo::GetModelInfo(model))
+            continue;
+        allBoats.push_back(model);
+        if (CStreaming::HasModelLoaded(model))
+            loadedBoats.push_back(model);
+    }
+
+    // Water traffic keeps the native CBoat creation path. Only substitute
+    // already-loaded boat models; request one additional model asynchronously
+    // for later spawns and fall back to the native boat when none are ready.
+    static unsigned int boatRequestCursor = 0;
+    if (!allBoats.empty())
+    {
+        const int32 requested = allBoats[boatRequestCursor++ % allBoats.size()];
+        if (!CStreaming::HasModelLoaded(requested))
+            CStreaming::RequestModel(requested, 0);
+    }
+
+    if (loadedBoats.empty())
+        return nativeModel;
+    return loadedBoats[CGeneral::GetRandomNumberInRange(0, (int32)loadedBoats.size())];
 }
 
 int32 CCarCtrl::ChoosePoliceCarModel(Bool bNoBikes)
