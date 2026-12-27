@@ -37,8 +37,8 @@ ExoticsPercent = 25
 VehicleColors = true
 ; Mission vehicles randomize within their original vehicle class to preserve mission controls.
 MissionVehicles = true
-; Experimental: replace only the rendered model; physics/collision/model ID stay native.
-MissionVehicleVisuals = true
+; Experimental render-only replacement is disabled until visual compatibility is validated.
+MissionVehicleVisuals = false
 
 [Missions]
 MissionsRandom = true
