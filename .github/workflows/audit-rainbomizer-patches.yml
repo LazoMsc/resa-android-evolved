@@ -11,6 +11,7 @@ on:
       - 'tools/rainbomizer_asset_inspector.py'
       - 'docs/ASSET_INSPECTOR.md'
       - 'tests/test_asset_inspector.py'
+      - 'rainbomizer.ini.example'
       - '.github/workflows/audit-rainbomizer-patches.yml'
   push:
     branches: [main, rainbomizer-next-phase]
@@ -21,6 +22,7 @@ on:
       - 'tools/rainbomizer_asset_inspector.py'
       - 'docs/ASSET_INSPECTOR.md'
       - 'tests/test_asset_inspector.py'
+      - 'rainbomizer.ini.example'
       - '.github/workflows/audit-rainbomizer-patches.yml'
 
 permissions:
