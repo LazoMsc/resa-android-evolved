@@ -543,9 +543,12 @@ static uint32 RainbomizerAndroidChoosePedModel(uint32 originalModel)
 
 void CPed::SetModelIndex(uint32 index)
 {
-    if (RainbomizerAndroid::GetConfig().randomPeds && !IsPlayer() &&
-        m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE &&
-        CharCreatedBy != MISSION_CHAR)
+    const RainbomizerAndroid::Config& rainConfig = RainbomizerAndroid::GetConfig();
+    if (IsPlayer() && rainConfig.randomCJModel)
+        index = RainbomizerAndroidChoosePedModel(index);
+    else if (rainConfig.randomPeds && !IsPlayer() &&
+             m_nPedType >= PEDTYPE_CIVMALE && m_nPedType <= PEDTYPE_PROSTITUTE &&
+             CharCreatedBy != MISSION_CHAR)
         index = RainbomizerAndroidChoosePedModel(index);
 
     m_nFlags.bIsVisible = true;
