@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-26 — Weighted chaotic traffic selection implemented; CI validation pending  
+**Last updated:** 2026-12-27 — Mission render-only prototype added; pending systems re-audited; no APK authorized  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -65,10 +65,10 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | Traffic vehicle behaviour | Requirement: spawned vehicles should behave like original traffic until player interaction, then become normal interactive vehicles | Not yet proven; test explicitly |
 | NPC weapons/loadouts | Implemented but unverified: role-weighted weapon selection through normal ambient NPC weapon assignments; player/mission actors excluded | Compile and test cops, gangs, civilians, weapon animations and AI selection |
 | NPC drops | Implemented but unverified: 65% chance to drop active firearm once on first death-state transition for ambient NPCs | Compile and test pickup spawn, ammo, lifetime, mission exclusion and duplicate prevention |
-| World pickups/items | Not implemented |
+| World pickups/items | Implemented in source (unverified): compatible-category weapon/goodie model substitution; special/mission pickups excluded |
 | Mission/script vehicles | Initial implementation compiled in prior build; latest source update now randomizes only within the original native vehicle class (car→car, plane→plane, heli→heli, boat→boat, bike→bike, BMX→BMX, quad→quad, monster truck→monster truck), skips train/trailer/unsupported classes, streams models asynchronously and falls back to the original if no compatible model is loaded; controlled by `MissionVehicles` | Audit/build latest commits, then device-test varied mission types and special-purpose vehicles; class compatibility does not yet guarantee model-specific mission logic (e.g. ambulance/tow functions) |
 | CJ model/skin/clothing | Not implemented |
-| NPC behaviour/task randomization | Not implemented |
+| NPC behaviour/task randomization | Config flag `randomPedBehavior` exists but is not read by gameplay code; no actual behavior randomizer yet |
 | Pedestrian animations / walk styles | Planned (not implemented): randomize ambient NPC animation/walk groups (`m_animGroup` / `CAnimManager` groups) using safe compatible human ped animation groups; exclude player/mission peds initially | Inspect exact `sa_modern` ped anim-group APIs before editing |
 | Cutscene actors (safe `cs*` ↔ `cs*`) | Planned (not implemented): swap `cs*` cutscene models only with other `cs*` models in `CutsceneMgr_overlay.cpp`, skipping `csplay` and scene props to avoid bone/attachment crashes | Confirm exact `CUTS.IMG` actor list and add `RandomCutsceneActors` config flag |
 | Special gameplay characters (`special01`–`10`) | Planned (not implemented): swap valid special character names in `script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER` / `CStreaming::RequestSpecialChar`) within the same safe list | Gate behind `RandomSpecialPeds` config flag when ready |
@@ -76,7 +76,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | NPC dialogue and audio | Not implemented |
 | Map/radar blips and icons | Not implemented |
 | Inventory/weapon icons | Not implemented |
-| Fire/explosion/light colour systems | Not implemented or not yet verified end-to-end |
+| Fire colours | Not implemented: `fireColors` config exists, but Fire.cpp particle system has no confirmed public colour setter; needs FX particle/blueprint investigation |\n| Explosion colours | Not implemented: `explosionColors` config exists, but explosion FX/render path needs dedicated inspection |\n| Corona colours | Implemented in source (unverified): stable ID-derived RGB randomization in `CCoronas::RegisterCorona`, controlled by `coronaColors` |\n| Vehicle/world lights | Not implemented: `ProcessLightsForEntity` still uses original 2D-effect RGB; needs per-light stable palette without changing blink/brightness behavior |
 | Transition/fade/interior callbacks | Not implemented; required lifecycle work |
 | Configuration lifecycle | Current config is read at process startup; restart required for config changes. Event-driven randomization still needs proper callbacks. |
 
@@ -388,3 +388,13 @@ After each meaningful action:
 - The entity is marked bStreamingDontDelete to avoid streaming silently recreating the native render object while the visual override is active. Visual model references are released when the vehicle RW object is deleted.
 - Unverified risks: driver/passenger seat placement, model dimensions, light/component hierarchies, upgrades, and side effects of the streaming flag. This is a controlled prototype, not a validated 100% solution.
 - Next: run source audit and ARM64 build; fix compile/integration errors before device testing.
+
+### 2026-12-27 — Pending-system audit; APK generation explicitly disabled
+- User asked to continue work on pending systems. Re-read this project map and inspected the current branch's config, mission-vehicle visual prototype, NPC implementation, coronas and audit workflow.
+- Confirmed `.github/workflows/build-rainbomizer-android.yml` is restricted to `workflow_dispatch`; source pushes and audit runs do not trigger APK packaging. No build was started during this work. Do not invoke the build workflow until the user explicitly authorizes a test APK.
+- Confirmed corona colour randomization already exists in `Coronas.cpp`: a deterministic RGB palette derived from the corona ID is applied in `CCoronas::RegisterCorona` when `coronaColors` is enabled. The feature was missing from the old feature table, not from source.
+- Confirmed `fireColors`, `explosionColors`, and `randomPedBehavior` are currently only config fields/parser options and are not wired into gameplay code. `randomPedBehavior` has no reference in `Ped.cpp`.
+- Inspected pinned upstream Fire.cpp and FxSystem APIs. Fire visuals are created from named FX blueprints (`fire`, `fire_med`, `fire_large`); `FxSystem_c` exposes particle iteration but no public colour setter. Therefore, directly claiming full flame recolouring or applying a speculative field write would be unsafe. Next step is to inspect FX emitter/particle and blueprint colour data and determine a safe per-fire override path.
+- Confirmed world pickup model randomization is present and category constrained; the earlier table entry was stale.
+- No source code changed in this audit; no APK generated or requested.
+- Next implementation order: (1) safe fire particle recolouring after FX layout is understood; (2) explosion particle/flash/light palette; (3) vehicle/object 2D light colours; (4) NPC task/behavior variation with strict mission/player exclusions; (5) text/audio, map/radar icons and mission item/cutscene systems.
