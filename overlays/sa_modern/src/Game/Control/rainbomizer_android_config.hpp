@@ -13,9 +13,9 @@ struct TrafficConfig {
     bool enabled, cars, bikes, boats, aircraft, trains, trailers, exotics;
     int carsPercent, bikesPercent, boatsPercent, aircraftPercent, trainsPercent, trailersPercent, exoticsPercent;
     int forcedVehicleId;
-    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(false), aircraft(false),
+    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true), aircraft(false),
         trains(false), trailers(false), exotics(true), carsPercent(25), bikesPercent(10),
-        boatsPercent(0), aircraftPercent(0), trainsPercent(0), trailersPercent(0),
+        boatsPercent(100), aircraftPercent(0), trainsPercent(0), trailersPercent(0),
         exoticsPercent(25), forcedVehicleId(-1) {}
 };
 
