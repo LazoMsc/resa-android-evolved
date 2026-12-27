@@ -490,3 +490,10 @@ After each meaningful action:
 - The current traffic code keeps native dealer/gang/police/script-forced roles intact and filters replacements to the exact native vehicle class. This is source review only; it does not prove traffic has returned in-game.
 - Next investigation: trace how `CPopulation::m_AppropriateLoadedCars` is populated and how `GenerateOneRandomCar` handles the native model/rating before vehicle creation. Check for any overlay edits affecting list population, model streaming or creation. Do not weaken class/role safeguards without evidence.
 - Audit only was run. Android build remains manual-only and was not started; no new APK was generated.
+
+### 2026-12-27 — User authorized next APK test; dispatch limitation
+- User explicitly asked to correct remaining issues and request a new APK.
+- Verified current branch head `e73f9a2c1f59ca37958fc974071aa3718c9b9517`. The source audit #129 passed on code commit `e064e0e6a265060bdd64e57579ae1f168403f3dd`; the subsequent `e73f9a2` commit only updates this project memory.
+- Reviewed the current build workflow: `.github/workflows/build-rainbomizer-android.yml` is enabled and strictly `workflow_dispatch` only. The connected GitHub actions available in this session expose read and rerun operations but no `workflow_dispatch` action, so a fresh build cannot be started from this connection. Do not change the workflow to auto-build on push; preserve manual-only packaging.
+- Current source safeguards: native traffic role selection is preserved; only civilian ambient road traffic gets same-vehicle-type replacements; if no compatible replacement is loaded, the native model is retained. CJ model and cutscene actor swaps are forcibly disabled due prior visible deformation/cutscene corruption. Mission vehicle substitutions remain disabled pending role-aware pools.
+- No new APK was created and no Android compilation has been started. User must manually press Actions → Build Rainbomizer Android ARM64 → Run workflow on `rainbomizer-next-phase` to request the authorized test package. After the run, inspect build logs and artifact; do not claim runtime correctness until the user tests it in-game.
