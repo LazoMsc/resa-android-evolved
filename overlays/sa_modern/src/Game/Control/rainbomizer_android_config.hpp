@@ -26,7 +26,7 @@ struct Config {
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
     bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
     Config() : randomPeds(true), randomCJModel(false), randomCutsceneActors(false), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
-        missionVehicles(true), missionVehicleVisuals(true), missionsRandom(true), missionItems(true),
+        missionVehicles(true), missionVehicleVisuals(false), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
         fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
 };
@@ -133,6 +133,11 @@ inline void LoadConfig(Config& cfg) {
             else if (key == "exoticspercent") ApplyPercent(value, cfg.traffic.exoticsPercent);
         }
     }
+    // These two experiments have caused visible player/cutscene corruption.
+    // Keep them forcibly disabled until compatible model pools are implemented,
+    // even if an older rainbomizer.ini still contains true.
+    cfg.randomCJModel = false;
+    cfg.randomCutsceneActors = false;
 }
 
 inline Config CreateConfig() {
