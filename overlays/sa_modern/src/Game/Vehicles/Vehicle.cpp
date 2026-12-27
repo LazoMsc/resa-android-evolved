@@ -138,7 +138,7 @@ void RainbomizerApplyMissionVehicleVisual(CVehicle *vehicle)
             continue;
 
         CVehicleModelInfo *pCandidate = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
-        if (!pCandidate || pCandidate->GetModelType() != MI_TYPE_CLUMP ||
+        if (!pCandidate || pCandidate->GetModelType() != MI_TYPE_VEHICLE ||
             pCandidate->GetVehicleClass() == VEHICLE_TYPE_NOT_USED)
             continue;
 
