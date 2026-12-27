@@ -122,7 +122,8 @@ jobs:
           grep -q 'RainbomizerChooseScriptVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerApplyMissionVehicleVisual' upstream/sa_modern/src/Game/Control/carctrl.cpp
-          test "$(grep -c 'RainbomizerApplyMissionVehicleVisual(pNewVehicle)' upstream/sa_modern/src/Game/Control/carctrl.cpp)" -eq 2
+          test "$(grep -c 'RainbomizerApplyMissionVehicleVisual(pNewBoat)' upstream/sa_modern/src/Game/Control/carctrl.cpp)" -eq 1
+          test "$(grep -c 'RainbomizerApplyMissionVehicleVisual(pNewVehicle)' upstream/sa_modern/src/Game/Control/carctrl.cpp)" -eq 1
           grep -q 'RainbomizerGetMissionVehicleVisualModel' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'GetModelType() != MI_TYPE_VEHICLE' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'GetVehicleClass() != originalVehicleClass' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
