@@ -90,7 +90,7 @@ jobs:
           grep -q 'aircraft(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.randomCJModel = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.randomCutsceneActors = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
-          grep -q 'missionVehicleVisuals(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'missionVehicleVisuals(true)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'missionVehicles(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.missionVehicles = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'RainbomizerChooseTrafficVehicleModel(nativeModel)' upstream/sa_modern/src/Game/Control/carctrl.cpp
@@ -122,13 +122,16 @@ jobs:
           grep -q 'RainbomizerChooseScriptVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'GetConfig().missionVehicles' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerApplyMissionVehicleVisual' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          test "$(grep -c 'RainbomizerApplyMissionVehicleVisual(pNewVehicle)' upstream/sa_modern/src/Game/Control/carctrl.cpp)" -eq 2
           grep -q 'RainbomizerGetMissionVehicleVisualModel' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'GetModelType() != MI_TYPE_VEHICLE' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
+          grep -q 'GetVehicleClass() != originalVehicleClass' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
+          grep -q 'if (!config.missionVehicleVisuals || !vehicle' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'bStreamingDontDelete = true' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'pVisualInfo->AddRef()' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'pVisualInfo->RemoveRef()' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'missionVehicleVisuals' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
-          grep -q 'MissionVehicleVisuals' rainbomizer.ini.example
+          grep -q 'MissionVehicleVisuals = true' rainbomizer.ini.example
           grep -q 'RainbomizerIsSafeMissionVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'candidateInfo->GetVehicleClass() != originalVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseGeneratorVehicleModel' upstream/sa_modern/src/Game/Vehicles/cargen.cpp
