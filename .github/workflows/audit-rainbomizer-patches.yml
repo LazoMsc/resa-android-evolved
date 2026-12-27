@@ -99,7 +99,7 @@ jobs:
           grep -q 'RainbomizerGetMissionVehicleVisualModel' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'GetModelType() != MI_TYPE_VEHICLE' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'bStreamingDontDelete = true' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
-          grep -q 'RemoveRef()' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
+          grep -q 'CreateInstance()' upstream/sa_modern/src/Game/Vehicles/Vehicle.cpp
           grep -q 'missionVehicleVisuals' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'MissionVehicleVisuals' rainbomizer.ini.example
           grep -q 'RainbomizerIsSafeMissionVehicleClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
