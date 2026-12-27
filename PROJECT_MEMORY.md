@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — regression safety gates committed; audit #122 passed and #123 is checking the latest traffic-role correction; no new APK requested  
+**Last updated:** 2026-12-27 — traffic class-preservation and mission-vehicle safety gates committed; source audit pending; no new APK requested  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -458,3 +458,14 @@ After each meaningful action:
 - Latest source audit run #123 (`52146329570`) is queued/in progress for this commit. The preceding audit #122 (`52146232075`) passed all steps, including new hard safety assertions for disabled CJ/cutscene swaps and unsupported traffic categories.
 - This is a code-level correction aimed at preserving normal traffic; it does not prove that traffic is restored until an Android build is tested in-game.
 - No APK/build workflow started. Next: wait for audit #123, inspect the mission vehicle visual override and script/generator randomization for further risky render/model substitutions, and keep packaging disabled until user explicitly requests another test APK.
+
+### 2026-12-27 — Second stabilization review: preserve native traffic classes and suspend mission swaps
+- Re-read this project map and reviewed the live branch source for the traffic selector, mission vehicle creation, generator replacements, player/cutscene model hooks, and the current source audit.
+- Confirmed the hard config gate already forces randomCJModel and randomCutsceneActors off even if an old INI enables them. This prevents those two known-corrupting experiments from reactivating.
+- Found another compatibility risk in ordinary road traffic: the selector could replace a native car slot with a bike/BMX or another vehicle class. Even though the selected model was a road vehicle, the traffic population cycle had chosen a specific original vehicle class. Changed the selector to receive the native model and only consider candidates whose GetVehicleClass() exactly matches that model. If no compatible loaded candidate exists, the original native model is retained.
+- Found that same-class mission replacement still does not preserve model-specific roles (ambulance, tow truck, fire truck, police, scripted delivery/mission vehicle). Changed the config default and a post-INI hard gate to force both missionVehicles and missionVehicleVisuals off until role-aware candidate pools and mission-specific tests exist. Updated the example INI accordingly. The native mission vehicle path is preserved for now.
+- Updated .github/workflows/audit-rainbomizer-patches.yml with assertions for the class-preserving traffic selector and the mission vehicle safety gate.
+- Commits: df61fdb02e34ebf3ad0eff22656b2c2c0e306eeb (traffic class filter), 8e408b56d915912c40775b402205050318d353e0 (hard-disable mission substitutions), 96a346a46132b28c97ebc7425852ce1aa1f22dd0 (example INI), d623854bd874d84b0057256c406ab97ee573dff5 (audit assertions).
+- Current status: source edits committed. They are not yet compiled or device-tested. Earlier audit #123 passed the previous native-role-selection change, but does not cover these new commits. No APK workflow was started.
+- Runtime limitation: these changes reduce class/role incompatibility but cannot prove traffic has returned until a fresh Android build is tested on-device. If traffic remains absent with these gates, investigate the underlying native m_AppropriateLoadedCars population and GenerateOneRandomCar lifecycle rather than adding more random substitutions.
+- Next: verify a fresh source audit on the updated branch, inspect its logs if any assertion fails, then review remaining random-ped/drop hooks for lifecycle hazards. Keep APK packaging off until the user explicitly authorizes a new test build.
