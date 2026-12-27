@@ -16,6 +16,7 @@ OVERLAY = ROOT / "overlays" / "sa_modern"
 EXPECTED = {
     "src/Game/Control/carctrl.cpp",
     "src/Game/Control/rainbomizer_android_config.hpp",
+    "src/Game/Animation/CutsceneMgr_overlay.cpp",
     "src/Game/Core/TimeCycle.cpp",
     "src/Game/ModelInfo/VehicleModelInfo.cpp",
     "src/Game/FrontEnd/hud_colour.h",
