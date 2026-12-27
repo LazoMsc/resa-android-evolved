@@ -424,5 +424,5 @@ After each meaningful action:
 - The implementation does not change ped type, faction/acquaintance relationships, native decision-maker selection, weapon inventory, or mission actors. It changes per-instance flags and combat/turn tuning only.
 - `rainbomizer.ini.example` now explains what `RandomPedBehavior` changes. Source audit workflow now checks the behavior hook and key fields.
 - Commits: `1bff526a16021e5b86eb75df9da587d533c661cf` (Ped.cpp), `901bdf018a9741518dc3ccc6eccf82f7cbd4d323` (INI), `b7ea3ccdf09726dd13cdbfefaf0928bf9148ca91` (audit).
-- Source audit run `52120800795` (#116) was queued on the final commit at the last check. No Android build or APK was started.
-- Status: implemented in source, audit pending, and runtime behavior unverified. Test civilian fleeing/cover, gang/police combat, accuracy, mission actors remaining unchanged, and long-session stability before treating as validated.
+- Source audit run `52120800795` (#116) completed successfully on the final code commit; all Asset Inspector, upstream patch, overlay installation and integration checks passed. No Android build or APK was started.
+- Status: implemented in source and source-audit verified; runtime behavior remains unverified. Test civilian fleeing/cover, gang/police combat, accuracy, mission actors remaining unchanged, and long-session stability before treating as validated.
