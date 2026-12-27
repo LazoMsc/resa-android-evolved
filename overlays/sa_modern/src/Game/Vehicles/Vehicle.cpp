@@ -123,12 +123,36 @@ void RainbomizerReleaseMissionVehicleVisual(CVehicle *vehicle)
 void RainbomizerApplyMissionVehicleVisual(CVehicle *vehicle)
 {
     const RainbomizerAndroid::Config &config = RainbomizerAndroid::GetConfig();
-    if (!config.missionVehicles || !config.missionVehicleVisuals || !vehicle ||
+    if (!config.missionVehicleVisuals || !vehicle ||
         !vehicle->GetRwObject() || !vehicle->m_nFlags.bIsVisible)
         return;
 
     if (RainbomizerGetMissionVehicleVisualModel(vehicle) >= 0)
         return;
+
+    CVehicleModelInfo *pOriginalInfo =
+        (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle->GetModelIndex());
+    if (!pOriginalInfo)
+        return;
+    const int32 originalVehicleClass = pOriginalInfo->GetVehicleClass();
+
+    // Render-only substitutions are limited to supported matching vehicle
+    // classes. The live vehicle keeps its native model index, controller,
+    // collision and handling; trains/trailers need separate consist/tow logic.
+    switch (originalVehicleClass)
+    {
+    case VEHICLE_TYPE_CAR:
+    case VEHICLE_TYPE_MONSTERTRUCK:
+    case VEHICLE_TYPE_QUADBIKE:
+    case VEHICLE_TYPE_HELI:
+    case VEHICLE_TYPE_PLANE:
+    case VEHICLE_TYPE_BOAT:
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+        break;
+    default:
+        return;
+    }
 
     std::vector<int32> candidates;
     candidates.reserve(212);
@@ -139,7 +163,7 @@ void RainbomizerApplyMissionVehicleVisual(CVehicle *vehicle)
 
         CVehicleModelInfo *pCandidate = (CVehicleModelInfo *)CModelInfo::GetModelInfo(model);
         if (!pCandidate || pCandidate->GetModelType() != MI_TYPE_VEHICLE ||
-            pCandidate->GetVehicleClass() == VEHICLE_TYPE_NOT_USED)
+            pCandidate->GetVehicleClass() != originalVehicleClass)
             continue;
 
         candidates.push_back(model);
@@ -148,8 +172,8 @@ void RainbomizerApplyMissionVehicleVisual(CVehicle *vehicle)
     if (candidates.empty())
         return;
 
-    // Any loaded vehicle clump may be selected, while the live CVehicle keeps
-    // its original model index, native subclass, collision and handling.
+    // A loaded model from the same vehicle class supplies only the visible clump;
+    // the live CVehicle keeps its original model index, subclass and physics.
     const int32 visualModel = candidates[CGeneral::GetRandomNumber() % candidates.size()];
     CVehicleModelInfo *pVisualInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(visualModel);
     if (!pVisualInfo)
