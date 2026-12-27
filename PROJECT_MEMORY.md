@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — regression fixes for CJ/cutscene models and road traffic committed; source audit pending; no new APK requested  
+**Last updated:** 2026-12-27 — regression safety gates committed; source audit retry pending; no new APK requested  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -439,3 +439,13 @@ After each meaningful action:
 - Status: source changes committed; **not yet audited, compiled or device-tested**. This does not yet restore observed traffic on device; it removes incompatible vehicle classes from the ordinary road generator and restores native fallback whenever no loaded eligible candidate is available. Dedicated random boat/aircraft/train generation is not implemented.
 - No APK build was started. User's current instruction is to continue fixing regressions; do not package another APK until the source audit and code review pass, and obtain explicit authorization for the next test build.
 - Next: inspect the new selector and exact config parsing; run source audit; inspect mission vehicle visual override for unrelated rendering/lifecycle risks; then fix any compile/audit failure. Runtime traffic restoration can only be confirmed by the user's next device test.
+
+
+### 2026-12-27 — Additional hard safety gates after audit review
+- Source audit run `52146125423` (#119) failed only in the integration assertion step: the INI example had correctly changed `CarsPercent` from 25 to 55, but the audit still expected 25. Asset Inspector tests, upstream patch application and overlay installation all passed. The assertion was corrected in commit `93b97ceed9063d87384d89bc05542994c6cc4345`.
+- Further review identified that an existing user INI could still explicitly re-enable the broken CJ/cutscene experiments. In `rainbomizer_android_config.hpp`, `LoadConfig` now forcibly sets `randomCJModel` and `randomCutsceneActors` to false after parsing, so stale INI values cannot reactivate them. Their code remains in source but is dormant until a compatibility-safe implementation replaces it.
+- Disabled the experimental mission vehicle render-only replacement by default (`missionVehicleVisuals(false)`) and in the example INI; same-class mission vehicle randomization remains separately enabled. This avoids exposing another unvalidated clump replacement experiment during stabilization.
+- Commits: `62eccf71340121d86ab01eef51ee748964661baf` (hard safety gates + mission visual default), `d33a305ed0388714f8dc754ecaa754653a81e1b9` (INI), `622fc6ed0ac2edf6c3892eaf7594387369a1ddab` (audit assertions).
+- Current branch head at this update: `622fc6ed0ac2edf6c3892eaf7594387369a1ddab`.
+- Source audit for the final head has not yet been observed; commit `a7377cab4e1219e40563cf0c1256d5990fcf0c54` did pass audit run `52146088773` (#118), but that run predates the config hard-gate changes. Run #119 is a known audit failure due only to the stale 25% assertion, not a compiler failure.
+- No Android build has been started. Next: confirm a fresh source audit for the final head, then inspect/compile only after audit passes. No APK until the user explicitly requests another test build.
