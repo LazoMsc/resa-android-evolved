@@ -524,6 +524,14 @@ void CPed::SetCharCreatedBy(const UInt8 a)
 // the original entity. Named mission/special models and the player are excluded.
 static uint32 RainbomizerAndroidChoosePedModel(uint32 originalModel)
 {
+    // Keep the native motion animation group. Ambient police and gang peds
+    // can receive weapon tasks; swapping to a model with a different motion
+    // group can leave weapon-task animation lookups incompatible and crash
+    // inside CAnimManager::BlendAnimation.
+    CPedModelInfo *originalInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(originalModel);
+    if (!originalInfo)
+        return originalModel;
+    const AssocGroupId originalAnimGroup = originalInfo->GetMotionAnimGroup();
 
     int32 candidates[288];
     int32 candidateCount = 0;
@@ -533,6 +541,9 @@ static uint32 RainbomizerAndroidChoosePedModel(uint32 originalModel)
             continue;
         CBaseModelInfo *info = CModelInfo::GetModelInfo(model);
         if (!info || info->GetModelType() != 7 || !CStreaming::HasModelLoaded(model))
+            continue;
+        CPedModelInfo *pedInfo = (CPedModelInfo *)info;
+        if (pedInfo->GetMotionAnimGroup() != originalAnimGroup)
             continue;
         candidates[candidateCount++] = model;
     }
