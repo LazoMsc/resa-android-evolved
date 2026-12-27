@@ -33,6 +33,8 @@ ExoticsPercent = 15
 VehicleColors = true
 ; Mission vehicles randomize within their original vehicle class to preserve mission controls.
 MissionVehicles = true
+; Experimental: replace only the rendered model; physics/collision/model ID stay native.
+MissionVehicleVisuals = true
 
 [Missions]
 MissionsRandom = true
@@ -55,6 +57,6 @@ RandomPickups = true
 
 ; IMPORTANT:
 ; Currently wired in code: RandomTraffic, traffic category toggles/percentages, RandomPeds (ambient appearance),
-; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles,
+; RandomPedWeapons, RandomPedDrops, VehicleColors, MissionVehicles, MissionVehicleVisuals,
 ; RandomPickups, HUDColors, CoronaColors, TimecycleColors.
 ; Other switches are reserved for modules not yet ported and have no effect yet.
