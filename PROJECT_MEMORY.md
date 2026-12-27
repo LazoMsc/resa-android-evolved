@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — ambient NPC behavior profiles implemented; source audit queued; APK not requested for this work  
+**Last updated:** 2026-12-27 — regression fixes for CJ/cutscene models and road traffic committed; source audit pending; no new APK requested  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -426,3 +426,16 @@ After each meaningful action:
 - Commits: `1bff526a16021e5b86eb75df9da587d533c661cf` (Ped.cpp), `901bdf018a9741518dc3ccc6eccf82f7cbd4d323` (INI), `b7ea3ccdf09726dd13cdbfefaf0928bf9148ca91` (audit).
 - Source audit run `52120800795` (#116) completed successfully on the final code commit; all Asset Inspector, upstream patch, overlay installation and integration checks passed. No Android build or APK was started.
 - Status: implemented in source and source-audit verified; runtime behavior remains unverified. Test civilian fleeing/cover, gang/police combat, accuracy, mission actors remaining unchanged, and long-session stability before treating as validated.
+
+
+### 2026-12-27 — Regression response to build #75 device report
+- User tested manual Android ARM64 build #75 (run ID `52122856796`, branch `rainbomizer-next-phase`, commit `99d5a6922ae8619ec9057a3f4cd9a9911e56839f`). Build completed and produced artifact `rainbomizer-sa-android-arm64`; user reported ordinary traffic disappeared, CJ model was deformed, and cutscene actors were overlapping/deformed. This is device/runtime evidence; the previous source audit success did not establish gameplay correctness.
+- Re-read this project map and inspected the exact live branch files before editing.
+- `overlays/sa_modern/src/Game/Control/rainbomizer_android_config.hpp`: changed `randomCJModel` and `randomCutsceneActors` defaults to false. Their experimental code remains available only if explicitly enabled in the INI; do not call them safe or complete.
+- `overlays/sa_modern/src/Game/Control/carctrl.cpp`: restricted the ordinary road-traffic selector to road vehicle groups (cars, bikes/BMX, and eligible road exotics). It no longer selects boats, aircraft, trains or trailers through the road-traffic hook, because those need dedicated native generation systems and may break/suppress ordinary traffic. Excluded emergency/police/tow role vehicles from the exotic list so they are not assigned normal civilian traffic rating.
+- `rainbomizer.ini.example`: safe defaults now use road-only distribution (cars 55, bikes 20, exotics 25; boats/aircraft/trains/trailers 0) and CJ/cutscene randomization off.
+- `.github/workflows/audit-rainbomizer-patches.yml`: added assertions for safe defaults.
+- Commits: `50d1f96c22e4968a1519c49dbb33c0e11712bd56` (config), `a7377cab4e1219e40563cf0c1256d5990fcf0c54` (traffic selector), `a3e7efd135289a917db353056fdc79908f560e83` (INI), `993edaca5917e1a8e2152fdc5e7e282a153bd561` (audit).
+- Status: source changes committed; **not yet audited, compiled or device-tested**. This does not yet restore observed traffic on device; it removes incompatible vehicle classes from the ordinary road generator and restores native fallback whenever no loaded eligible candidate is available. Dedicated random boat/aircraft/train generation is not implemented.
+- No APK build was started. User's current instruction is to continue fixing regressions; do not package another APK until the source audit and code review pass, and obtain explicit authorization for the next test build.
+- Next: inspect the new selector and exact config parsing; run source audit; inspect mission vehicle visual override for unrelated rendering/lifecycle risks; then fix any compile/audit failure. Runtime traffic restoration can only be confirmed by the user's next device test.
