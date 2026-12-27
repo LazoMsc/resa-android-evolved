@@ -88,11 +88,16 @@ jobs:
           grep -q 'cfg.randomCJModel = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'cfg.randomCutsceneActors = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'missionVehicleVisuals(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'missionVehicles(false)' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'cfg.missionVehicles = false' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
+          grep -q 'RainbomizerChooseTrafficVehicleModel(nativeModel)' upstream/sa_modern/src/Game/Control/carctrl.cpp
+          grep -q 'candidateInfo->GetVehicleClass() != originalClass' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'actorNames\[selected\]' upstream/sa_modern/src/Game/Animation/CutsceneMgr_overlay.cpp
           grep -q 'GetTrafficConfig()' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'RainbomizerChooseTrafficVehicleModel' upstream/sa_modern/src/Game/Control/carctrl.cpp
           grep -q 'exoticsPercent' upstream/sa_modern/src/Game/Control/rainbomizer_android_config.hpp
           grep -q 'CarsPercent = 55' rainbomizer.ini.example
+          grep -q 'MissionVehicles = false' rainbomizer.ini.example
           grep -q 'GetConfig().timecycleColors' upstream/sa_modern/src/Game/Core/TimeCycle.cpp
           grep -q 'GetConfig().hudColors' upstream/sa_modern/src/Game/Core/Game.cpp
           grep -q 'GetVehicleColour(i)' upstream/sa_modern/src/Game/Core/Game.cpp
