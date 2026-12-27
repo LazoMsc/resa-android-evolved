@@ -532,6 +532,7 @@ static uint32 RainbomizerAndroidChoosePedModel(uint32 originalModel)
     if (!originalInfo)
         return originalModel;
     const AssocGroupId originalAnimGroup = originalInfo->GetMotionAnimGroup();
+    const ePedType originalRole = originalInfo->GetDefaultPedType();
 
     int32 candidates[288];
     int32 candidateCount = 0;
@@ -540,10 +541,14 @@ static uint32 RainbomizerAndroidChoosePedModel(uint32 originalModel)
         if ((model >= 102 && model <= 127) || model >= 280)
             continue;
         CBaseModelInfo *info = CModelInfo::GetModelInfo(model);
-        if (!info || info->GetModelType() != 7 || !CStreaming::HasModelLoaded(model))
+        if (!info || info->GetModelType() != MI_TYPE_PED || !CStreaming::HasModelLoaded(model))
             continue;
         CPedModelInfo *pedInfo = (CPedModelInfo *)info;
-        if (pedInfo->GetMotionAnimGroup() != originalAnimGroup)
+        // Do not turn a civilian into a combat-role model (or vice versa).
+        // Matching both the native role and motion group keeps the replacement
+        // compatible with role-specific tasks such as police weapon animations.
+        if (pedInfo->GetDefaultPedType() != originalRole ||
+            pedInfo->GetMotionAnimGroup() != originalAnimGroup)
             continue;
         candidates[candidateCount++] = model;
     }
