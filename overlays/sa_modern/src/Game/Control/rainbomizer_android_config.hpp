@@ -13,10 +13,10 @@ struct TrafficConfig {
     bool enabled, cars, bikes, boats, aircraft, trains, trailers, exotics;
     int carsPercent, bikesPercent, boatsPercent, aircraftPercent, trainsPercent, trailersPercent, exoticsPercent;
     int forcedVehicleId;
-    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(true), aircraft(true),
-        trains(true), trailers(true), exotics(true), carsPercent(25), bikesPercent(10),
-        boatsPercent(15), aircraftPercent(15), trainsPercent(10), trailersPercent(10),
-        exoticsPercent(15), forcedVehicleId(-1) {}
+    TrafficConfig() : enabled(true), cars(true), bikes(true), boats(false), aircraft(false),
+        trains(false), trailers(false), exotics(true), carsPercent(25), bikesPercent(10),
+        boatsPercent(0), aircraftPercent(0), trainsPercent(0), trailersPercent(0),
+        exoticsPercent(25), forcedVehicleId(-1) {}
 };
 
 struct Config {
@@ -25,7 +25,7 @@ struct Config {
     bool missionVehicles, missionVehicleVisuals, missionsRandom, missionItems;
     bool textsAndAudio, mapIcons, hudColors, inventoryIcons;
     bool fireColors, explosionColors, coronaColors, timecycleColors, randomPickups;
-    Config() : randomPeds(true), randomCJModel(true), randomCutsceneActors(true), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
+    Config() : randomPeds(true), randomCJModel(false), randomCutsceneActors(false), randomSpecialPeds(false), randomPedBehavior(true), randomPedWeapons(true), randomPedDrops(true), vehicleColors(true),
         missionVehicles(true), missionVehicleVisuals(true), missionsRandom(true), missionItems(true),
         textsAndAudio(true), mapIcons(true), hudColors(true), inventoryIcons(true),
         fireColors(true), explosionColors(true), coronaColors(true), timecycleColors(true), randomPickups(true) {}
