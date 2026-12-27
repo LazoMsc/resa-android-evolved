@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — corrected mission-vehicle example default and audit path filter; fresh source audit pending; no APK requested  
+**Last updated:** 2026-12-27 — analyzed user crash log; added same-animation-group filter to ambient ped model randomization; compile/runtime validation pending  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -497,3 +497,14 @@ After each meaningful action:
 - Reviewed the current build workflow: `.github/workflows/build-rainbomizer-android.yml` is enabled and strictly `workflow_dispatch` only. The connected GitHub actions available in this session expose read and rerun operations but no `workflow_dispatch` action, so a fresh build cannot be started from this connection. Do not change the workflow to auto-build on push; preserve manual-only packaging.
 - Current source safeguards: native traffic role selection is preserved; only civilian ambient road traffic gets same-vehicle-type replacements; if no compatible replacement is loaded, the native model is retained. CJ model and cutscene actor swaps are forcibly disabled due prior visible deformation/cutscene corruption. Mission vehicle substitutions remain disabled pending role-aware pools.
 - No new APK was created and no Android compilation has been started. User must manually press Actions → Build Rainbomizer Android ARM64 → Run workflow on `rainbomizer-next-phase` to request the authorized test package. After the run, inspect build logs and artifact; do not claim runtime correctness until the user tests it in-game.
+
+
+### 2026-12-27 — Crash log: police weapon-animation fault and ped model compatibility guard
+- User reported intermittent crashes and that the game felt too stripped down after disabling CJ, cutscene and mission vehicle swaps.
+- Inspected uploaded `ultimo.log`. The process terminated with `SIGSEGV` (signal 11), fault address `0xe`. Stack:
+  `CAnimManager::BlendAnimation` → `CTaskSimpleUseGun::StartAnim` → `CTaskSimpleUseGun::ProcessPed` → `CTaskManager::ManageTasks` → `CPedIntelligence::Process` → `CPed::ProcessControl` → `CCopPed::ProcessControl`.
+- This establishes that the crash occurred while a police ped was processing a weapon-use animation. It does not, by itself, prove which randomizer caused the invalid animation/clump reference. The most relevant active experiment is broad ambient ped model replacement: it can assign any loaded ped model to a logical police/gang ped, while the ped continues using role-specific weapon tasks.
+- Changed `overlays/sa_modern/src/Game/Peds/Ped.cpp` in commit `f340f12c624b8669809525dd878a5be1e34b71d1`: ambient ped model candidates must now share the original model's `GetMotionAnimGroup()`. If the original model info is unavailable or no compatible candidate is loaded, the native model is retained. This preserves appearance randomization among compatible models instead of disabling it globally.
+- This is a targeted compatibility guard based on the crash stack, not a confirmed root-cause fix. It must pass source audit and Android compilation, then be tested in-game during police/gang combat and extended play. Do not claim the crash is fixed until device testing.
+- The log also shows sustained gameplay at roughly 27–60 FPS before the crash; it does not show an obvious memory-exhaustion message. The missing `models/generic/player.bmp` and localization files appear as fopen diagnostics, but the stack points to the weapon-animation path rather than proving those missing files caused the crash.
+- No APK build was started. Preserve the existing manual-only build workflow; user must explicitly start the next test build after audit/compile readiness.
