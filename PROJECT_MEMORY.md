@@ -2,7 +2,7 @@
 
 > Living project record. Update this file after every meaningful investigation, code edit, build, test, release, or interruption. Treat verified repository state and test evidence as authoritative; never promote a hypothesis to a completed feature.
 
-**Last updated:** 2026-12-27 — CJ and cutscene actor randomizers added; source audit pending; APK explicitly authorized after validation  
+**Last updated:** 2026-12-27 — ambient NPC behavior profiles implemented; source audit queued; APK not requested for this work  
 **Repository:** `LazoMsc/resa-android-evolved`  
 **Working branch:** `rainbomizer-next-phase`  
 **Development PR:** #1 — https://github.com/LazoMsc/resa-android-evolved/pull/1  
@@ -68,7 +68,7 @@ Legend: **Implemented in source (unverified)** = code exists but has not passed 
 | World pickups/items | Implemented in source (unverified): compatible-category weapon/goodie model substitution; special/mission pickups excluded |
 | Mission/script vehicles | Initial implementation compiled in prior build; latest source update now randomizes only within the original native vehicle class (car→car, plane→plane, heli→heli, boat→boat, bike→bike, BMX→BMX, quad→quad, monster truck→monster truck), skips train/trailer/unsupported classes, streams models asynchronously and falls back to the original if no compatible model is loaded; controlled by `MissionVehicles` | Audit/build latest commits, then device-test varied mission types and special-purpose vehicles; class compatibility does not yet guarantee model-specific mission logic (e.g. ambulance/tow functions) |
 | CJ model/skin/clothing | Implemented in source (unverified): player SetModelIndex chooses a currently loaded ordinary NPC ped model when RandomCJModel is enabled; may affect clothing compatibility and may fall back to original when no candidate is loaded |
-| NPC behaviour/task randomization | Config flag `randomPedBehavior` exists but is not read by gameplay code; no actual behavior randomizer yet |
+| NPC behaviour/task randomization | Implemented in source (unverified): `CPed::SetModelIndex` assigns one of four ambient-NPC temperaments (timid, cautious, aggressive, reckless), varying flee/cover tendencies, shooting accuracy/rate and turn responsiveness. Excludes player and mission-created peds; preserves native ped type, acquaintance table and decision maker. |
 | Pedestrian animations / walk styles | Planned (not implemented): randomize ambient NPC animation/walk groups (`m_animGroup` / `CAnimManager` groups) using safe compatible human ped animation groups; exclude player/mission peds initially | Inspect exact `sa_modern` ped anim-group APIs before editing |
 | Cutscene actors | Implemented in source (unverified): each cutscene actor whose model name starts with `cs` is randomized among the `cs*` actors already listed in that same scene; `csplay` is excluded, and scene props without the `cs` prefix are untouched. This avoids missing asset requests, but repeated actors may become duplicates and bone/animation compatibility requires in-game testing | Confirm exact `CUTS.IMG` actor list and add `RandomCutsceneActors` config flag |
 | Special gameplay characters (`special01`–`10`) | Planned (not implemented): swap valid special character names in `script3.cpp` (`COMMAND_LOAD_SPECIAL_CHARACTER` / `CStreaming::RequestSpecialChar`) within the same safe list | Gate behind `RandomSpecialPeds` config flag when ready |
@@ -410,3 +410,19 @@ After each meaningful action:
 
 - Audit result: run `52120391902` (#114), commit `dd84b86a5ebd94e8b0c3a895186b3c553ec5bec2`, all steps successful. The latest branch head after the map update is `50ce8db3fd7e4aae6a60939e93895dbd3d432af4`; that update only changes project documentation.
 - Build dispatch limitation: the available GitHub connection exposes run/artifact inspection and job reruns, but no workflow-dispatch action. The build workflow remains `workflow_dispatch` only as previously required. User must start it from GitHub Actions UI; do not temporarily enable push triggers.
+
+
+### 2026-12-27 — Ambient NPC behavior variation implemented
+- User asked to implement the previously unwired `randomPedBehavior` option.
+- Inspected the pinned-source `CPed::SetModelIndex` lifecycle and confirmed model stats and the native decision maker are assigned there. Added a per-instance behavior profile immediately after those native defaults are established.
+- `overlays/sa_modern/src/Game/Peds/Ped.cpp`: eligible ambient NPCs (civilian/pedestrian type range, not player, not `MISSION_CHAR`) receive one of four profiles:
+  - Timid: more likely to flee and use cover; lower shooting accuracy.
+  - Cautious: defensive cover behavior without automatic fleeing.
+  - Aggressive: stands ground, higher shooting accuracy.
+  - Reckless: stands ground, lower shooting accuracy.
+  - Also varies shooting rate and heading-turn responsiveness within bounded ranges.
+- The implementation does not change ped type, faction/acquaintance relationships, native decision-maker selection, weapon inventory, or mission actors. It changes per-instance flags and combat/turn tuning only.
+- `rainbomizer.ini.example` now explains what `RandomPedBehavior` changes. Source audit workflow now checks the behavior hook and key fields.
+- Commits: `1bff526a16021e5b86eb75df9da587d533c661cf` (Ped.cpp), `901bdf018a9741518dc3ccc6eccf82f7cbd4d323` (INI), `b7ea3ccdf09726dd13cdbfefaf0928bf9148ca91` (audit).
+- Source audit run `52120800795` (#116) was queued on the final commit at the last check. No Android build or APK was started.
+- Status: implemented in source, audit pending, and runtime behavior unverified. Test civilian fleeing/cover, gang/police combat, accuracy, mission actors remaining unchanged, and long-session stability before treating as validated.
